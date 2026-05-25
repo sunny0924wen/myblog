@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBlog — 星穹之下</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 粒子背景画布 -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- 背景光晕 -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ========== 导航栏 ========== -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="#" class="logo">
+        <span class="logo-icon">✦</span> MyBlog
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#" class="nav-link active">首页</a>
+        <a href="#about" class="nav-link">关于</a>
+        <a href="#posts" class="nav-link">文章</a>
+        <a href="#categories" class="nav-link">分类</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-icon" id="searchToggle" title="搜索 (Ctrl+K)">🔍</button>
+        <button class="btn-icon" id="themeToggle" title="切换主题">🌙</button>
+        <button class="btn-icon nav-toggle" id="navToggle">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== 搜索弹层 ========== -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-box">
+      <input type="text" id="searchInput" class="search-input" placeholder="搜索文章...">
+      <button class="btn-icon search-close" id="searchClose">✕</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- ========== 主视觉区 ========== -->
+  <section class="hero">
+    <div class="hero-floating">
+      <span class="float-icon" style="top:10%;left:15%;animation-delay:0s;">💻</span>
+      <span class="float-icon" style="top:70%;left:10%;animation-delay:1.5s;">☕</span>
+      <span class="float-icon" style="top:20%;right:12%;animation-delay:0.8s;">✨</span>
+      <span class="float-icon" style="top:60%;right:8%;animation-delay:2.2s;">📚</span>
+      <span class="float-icon" style="top:40%;left:50%;animation-delay:3s;">🌟</span>
+    </div>
+    <div class="container hero-content">
+      <div class="hero-avatar"></div>
+      <h1 class="hero-title">
+        <span class="hero-greeting">你好，我是</span>
+        <span class="highlight hero-name">星穹旅人</span>
+      </h1>
+      <p class="hero-subtitle">
+        <span id="typewriter"></span><span class="cursor-blink">|</span>
+      </p>
+      <div class="hero-socials">
+        <a href="https://github.com" target="_blank" class="social-link">
+          <span class="social-icon">⎈</span> GitHub
+        </a>
+        <a href="mailto:example@email.com" class="social-link">
+          <span class="social-icon">✉</span> Email
+        </a>
+        <a href="#" class="social-link">
+          <span class="social-icon">⊡</span> RSS
+        </a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>向下滚动</span>
+      <div class="scroll-mouse"></div>
+    </div>
+  </section>
+
+  <!-- ========== 主体内容 ========== -->
+  <div class="container main-layout">
+    <main class="posts" id="posts">
+      <h2 class="section-title">
+        <span class="title-decor">—</span> 最新文章 <span class="title-decor">—</span>
+      </h2>
+      <div class="post-grid" id="postGrid"></div>
+    </main>
+
+    <aside class="sidebar">
+      <!-- 关于卡片 -->
+      <div class="card glass-card" id="about">
+        <h3 class="card-title">✦ 关于我</h3>
+        <div class="about-avatar"></div>
+        <p>一名全栈开发者，热爱开源与技术分享。<br>这里记录了我的学习笔记与生活感悟。</p>
+        <div class="about-stats">
+          <div class="stat"><span class="stat-num" data-count="10">0</span><span class="stat-label">文章</span></div>
+          <div class="stat"><span class="stat-num" data-count="8">0</span><span class="stat-label">标签</span></div>
+          <div class="stat"><span class="stat-num" data-count="3">0</span><span class="stat-label">分类</span></div>
+        </div>
+      </div>
+
+      <!-- 分类卡片 -->
+      <div class="card glass-card" id="categories">
+        <h3 class="card-title">✦ 文章分类</h3>
+        <ul class="category-list">
+          <li><a href="#" data-category="tech"><span class="cat-icon">⚙</span> 技术 <span class="count">5</span></a></li>
+          <li><a href="#" data-category="life"><span class="cat-icon">🌸</span> 生活 <span class="count">3</span></a></li>
+          <li><a href="#" data-category="notes"><span class="cat-icon">📝</span> 笔记 <span class="count">2</span></a></li>
+        </ul>
+      </div>
+
+      <!-- 标签卡片 -->
+      <div class="card glass-card">
+        <h3 class="card-title">✦ 标签云</h3>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========== 页脚 ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-line"></div>
+      <p>&copy; <span id="year"></span> MyBlog — 星穹之下，记录每一段旅程。</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
