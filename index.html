@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MyBlog — 星穹之下</title>
+  <title>孙飞扬 · 数学与星空</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- 粒子背景画布 -->
   <canvas id="particleCanvas"></canvas>
+  <!-- 流星画布 -->
+  <canvas id="shootingStarCanvas"></canvas>
+  <!-- 鼠标光晕 -->
+  <div class="cursor-glow" id="cursorGlow"></div>
 
   <!-- 背景光晕 -->
   <div class="bg-orb orb-1"></div>
   <div class="bg-orb orb-2"></div>
   <div class="bg-orb orb-3"></div>
+  <div class="bg-orb orb-4"></div>
 
   <!-- ========== 导航栏 ========== -->
   <header class="header" id="header">
     <div class="container header-inner">
       <a href="#" class="logo">
-        <span class="logo-icon">✦</span> MyBlog
+        <span class="logo-icon">π</span> 孙飞扬
       </a>
       <nav class="nav" id="nav">
         <a href="#" class="nav-link active">首页</a>
@@ -47,44 +52,66 @@
   <!-- ========== 主视觉区 ========== -->
   <section class="hero">
     <div class="hero-floating">
-      <span class="float-icon" style="top:10%;left:15%;animation-delay:0s;">💻</span>
-      <span class="float-icon" style="top:70%;left:10%;animation-delay:1.5s;">☕</span>
-      <span class="float-icon" style="top:20%;right:12%;animation-delay:0.8s;">✨</span>
-      <span class="float-icon" style="top:60%;right:8%;animation-delay:2.2s;">📚</span>
-      <span class="float-icon" style="top:40%;left:50%;animation-delay:3s;">🌟</span>
+      <span class="float-icon" style="top:8%;left:12%;animation-delay:0s;">📐</span>
+      <span class="float-icon" style="top:15%;right:10%;animation-delay:0.4s;">π</span>
+      <span class="float-icon" style="top:55%;left:8%;animation-delay:0.8s;">∑</span>
+      <span class="float-icon" style="top:30%;right:18%;animation-delay:1.2s;">∞</span>
+      <span class="float-icon" style="top:70%;right:12%;animation-delay:1.6s;">📏</span>
+      <span class="float-icon" style="top:25%;left:55%;animation-delay:2s;">✦</span>
+      <span class="float-icon" style="top:65%;left:22%;animation-delay:2.4s;">△</span>
+      <span class="float-icon" style="top:45%;right:25%;animation-delay:2.8s;">📊</span>
+      <span class="float-icon" style="top:80%;left:45%;animation-delay:3.2s;">∫</span>
+      <span class="float-icon" style="top:10%;left:35%;animation-delay:3.6s;">✏️</span>
     </div>
+    <div class="hero-particles" id="heroParticles"></div>
     <div class="container hero-content">
-      <div class="hero-avatar"></div>
+      <div class="hero-avatar-wrapper">
+        <div class="hero-avatar"></div>
+        <div class="avatar-ring ring-1"></div>
+        <div class="avatar-ring ring-2"></div>
+        <div class="avatar-ring ring-3"></div>
+      </div>
+      <div class="hero-badge">
+        <span class="badge-dot"></span> 天津市武清区王庆坨中学
+      </div>
       <h1 class="hero-title">
         <span class="hero-greeting">你好，我是</span>
-        <span class="highlight hero-name">星穹旅人</span>
+        <span class="hero-name">爱笑的孙飞扬</span>
       </h1>
       <p class="hero-subtitle">
         <span id="typewriter"></span><span class="cursor-blink">|</span>
       </p>
+      <div class="hero-tags">
+        <span class="hero-tag">🧑‍🏫 数学教师</span>
+        <span class="hero-tag">📍 天津 · 武清</span>
+        <span class="hero-tag">💛 单身</span>
+      </div>
       <div class="hero-socials">
-        <a href="https://github.com" target="_blank" class="social-link">
-          <span class="social-icon">⎈</span> GitHub
-        </a>
-        <a href="mailto:example@email.com" class="social-link">
-          <span class="social-icon">✉</span> Email
+        <a href="#" class="social-link">
+          <span class="social-icon">✉</span> 邮箱
         </a>
         <a href="#" class="social-link">
-          <span class="social-icon">⊡</span> RSS
+          <span class="social-icon">💬</span> 微信
+        </a>
+        <a href="#" class="social-link wechat-qr-trigger">
+          <span class="social-icon">📱</span> QQ
         </a>
       </div>
     </div>
     <div class="hero-scroll">
-      <span>向下滚动</span>
+      <span>向下探索</span>
       <div class="scroll-mouse"></div>
     </div>
+    <div class="hero-grid-bg"></div>
   </section>
 
   <!-- ========== 主体内容 ========== -->
   <div class="container main-layout">
     <main class="posts" id="posts">
       <h2 class="section-title">
-        <span class="title-decor">—</span> 最新文章 <span class="title-decor">—</span>
+        <span class="title-line"></span>
+        <span class="title-text">📝 最新文章</span>
+        <span class="title-line"></span>
       </h2>
       <div class="post-grid" id="postGrid"></div>
     </main>
@@ -94,11 +121,23 @@
       <div class="card glass-card" id="about">
         <h3 class="card-title">✦ 关于我</h3>
         <div class="about-avatar"></div>
-        <p>一名全栈开发者，热爱开源与技术分享。<br>这里记录了我的学习笔记与生活感悟。</p>
+        <p class="about-bio">
+          大家好，我是<strong>孙飞扬</strong> 😄<br>
+          一名热爱教学的<b>高中数学老师</b>，<br>
+          来自<b>天津武清区</b>，任教于<b>王庆坨中学</b>。<br>
+          目前<b>单身</b>，享受在数字与公式中<br>
+          寻找生活的诗意与逻辑之美。
+        </p>
         <div class="about-stats">
-          <div class="stat"><span class="stat-num" data-count="10">0</span><span class="stat-label">文章</span></div>
+          <div class="stat"><span class="stat-num" data-count="12">0</span><span class="stat-label">文章</span></div>
           <div class="stat"><span class="stat-num" data-count="8">0</span><span class="stat-label">标签</span></div>
           <div class="stat"><span class="stat-num" data-count="3">0</span><span class="stat-label">分类</span></div>
+        </div>
+        <div class="about-quote">
+          <span class="quote-mark">"</span>
+          数学是上帝书写宇宙的语言。
+          <span class="quote-mark">"</span>
+          <div class="quote-author">—— 伽利略</div>
         </div>
       </div>
 
@@ -106,9 +145,9 @@
       <div class="card glass-card" id="categories">
         <h3 class="card-title">✦ 文章分类</h3>
         <ul class="category-list">
-          <li><a href="#" data-category="tech"><span class="cat-icon">⚙</span> 技术 <span class="count">5</span></a></li>
-          <li><a href="#" data-category="life"><span class="cat-icon">🌸</span> 生活 <span class="count">3</span></a></li>
-          <li><a href="#" data-category="notes"><span class="cat-icon">📝</span> 笔记 <span class="count">2</span></a></li>
+          <li><a href="#" data-category="teaching"><span class="cat-icon">📖</span> 教学心得 <span class="count">5</span></a></li>
+          <li><a href="#" data-category="math"><span class="cat-icon">🧮</span> 数学之美 <span class="count">4</span></a></li>
+          <li><a href="#" data-category="life"><span class="cat-icon">🌸</span> 津门生活 <span class="count">3</span></a></li>
         </ul>
       </div>
 
@@ -124,7 +163,8 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-line"></div>
-      <p>&copy; <span id="year"></span> MyBlog — 星穹之下，记录每一段旅程。</p>
+      <p>&copy; <span id="year"></span> 孙飞扬 — 天津市武清区王庆坨中学 · 数学与星空</p>
+      <p class="footer-quote">"教育不是注满一桶水，而是点燃一把火。" —— 叶芝</p>
     </div>
   </footer>
 
