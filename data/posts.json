@@ -1,112 +1,158 @@
 [
   {
     "id": 1,
-    "title": "使用 CSS Grid 构建现代网页布局",
-    "slug": "css-grid-layout",
-    "category": "tech",
-    "date": "2026-05-20",
-    "cover": "https://picsum.photos/seed/grid/800/400",
-    "excerpt": "CSS Grid 是现代网页布局的利器。本文从基础概念出发，带你掌握 Grid 的核心用法与实战技巧。",
-    "tags": ["CSS", "前端", "布局"],
-    "content": "<p>CSS Grid Layout 是 CSS 中最强大的布局系统。它是一个二维系统，可以同时处理列和行。</p><h2>基本概念</h2><p>Grid 容器通过 <code>display: grid</code> 声明。容器内的直接子元素自动成为 Grid Items。</p><img src=\"https://picsum.photos/seed/layout/700/350\" alt=\"CSS Grid 布局示意\"><h3>定义列与行</h3><p>使用 <code>grid-template-columns</code> 和 <code>grid-template-rows</code> 来定义网格结构：</p><pre><code>.container {\n  display: grid;\n  grid-template-columns: 1fr 2fr 1fr;\n  grid-template-rows: auto 1fr auto;\n  gap: 1rem;\n}</code></pre><h2>fr 单位</h2><p><code>fr</code> 是 \"fraction\"（份数）的缩写，表示网格容器中可用空间的一份。</p><blockquote>使用 fr 单位可以避免繁琐的百分比计算，让布局更加灵活。</blockquote><h2>响应式布局</h2><p>结合 <code>auto-fit</code> 和 <code>minmax()</code>，无需媒体查询即可创建响应式网格：</p><pre><code>.card-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 1.5rem;\n}</code></pre><hr><p>掌握了这些基础，你就可以用 Grid 轻松实现各种复杂的页面布局了。</p>"
+    "title": "为什么我喜欢本地直传，不想让文件绕一圈云端",
+    "category": "build",
+    "date": "2026-05-28",
+    "excerpt": "手机里的文件传到电脑，明明就在同一个屋里，却要先上传到很远的服务器再下载回来。我折腾了一个本地直传的小工具，就是为了省掉这一圈。",
+    "tags": [
+      "本地传输",
+      "效率",
+      "自建工具"
+    ],
+    "content": "<p>事情很小：手机里存了些照片和文件，想传到电脑上备份。试了几种常见办法，要么要登录账号，要么先上传再下载，明明两台设备就在同一个屋里，文件却要先去很远的地方绕一圈。</p>\n<h2>我想要的其实很简单</h2>\n<p>不注册、不装一堆东西、不压缩画质，手机和电脑连上同一个网络，扫一下或者输一串短码，文件直接从手机到电脑硬盘。就这四件事，多一件我都嫌烦。</p>\n<h2>做完之后的感受</h2>\n<p>自己动手把这个小工具做出来之后，最大的感受不是速度有多快，而是<strong>踏实</strong>：文件走哪条路，我自己清楚；传完就是传完，不用担心它在谁的服务器上还留了一份。</p>\n<blockquote>工具好不好用，不看功能有多少，看它有没有把该省的步骤都省掉。</blockquote>\n<p>后来家里人传文件也开始用它。能被真正用起来，而不是躺在文件夹里吃灰，这大概就是做小工具最开心的事。</p>"
   },
   {
     "id": 2,
-    "title": "JavaScript 异步编程：从回调到 async/await",
-    "slug": "js-async-programming",
-    "category": "tech",
-    "date": "2026-05-15",
-    "cover": "https://picsum.photos/seed/async/800/400",
-    "excerpt": "理解 JavaScript 的异步编程演进——回调函数、Promise、async/await 的来龙去脉与最佳实践。",
-    "tags": ["JavaScript", "异步", "ES6"],
-    "content": "<p>JavaScript 是单线程语言，异步编程是它的核心能力之一。本文梳理异步编程的演进历程。</p><h2>回调时代</h2><p>最早的异步处理依靠回调函数：</p><pre><code>fetchData('/api/user', function(err, data) {\n  if (err) return console.error(err);\n  console.log(data);\n});</code></pre><p>但多层嵌套会导致著名的「回调地狱」，代码难以阅读和维护。</p><h2>Promise</h2><p>ES6 引入的 Promise 解决了回调嵌套问题：</p><pre><code>fetchData('/api/user')\n  .then(data => processData(data))\n  .then(result => saveResult(result))\n  .catch(err => console.error(err));</code></pre><blockquote>Promise 有三种状态：pending、fulfilled、rejected。一旦状态改变就不可逆转。</blockquote><h2>async / await</h2><p>ES2017 带来了语法糖，让异步代码看起来像同步代码：</p><pre><code>async function loadUser() {\n  try {\n    const data = await fetchData('/api/user');\n    const result = await processData(data);\n    return await saveResult(result);\n  } catch (err) {\n    console.error(err);\n  }\n}</code></pre><p>现在这是写异步代码的推荐方式。</p>"
+    "title": "从只会让 AI 写代码，到想把基础补回来",
+    "category": "learn",
+    "date": "2026-05-22",
+    "excerpt": "让 AI 写代码很快，但一出问题就抓瞎。我决定慢下来，从计算机和网络最基础的地方重新学一遍。",
+    "tags": [
+      "编程",
+      "基础",
+      "自学"
+    ],
+    "content": "<p>有一段时间，我写代码的方式是：把需求说清楚，让 AI 生成，跑起来，能用就收工。速度确实快，直到某次程序出了一个不大不小的问题，我盯着报错看了半天，连该从哪查都不知道。</p>\n<h2>问题不在工具，在我</h2>\n<p>AI 写得再顺，理解的那部分不能外包。变量为什么这样传、请求为什么会超时、文件为什么读不到——这些问题绕不开基础。工具能替我打字，替不了我判断。</p>\n<h2>我给自己定的笨办法</h2>\n<ul>\n<li>每天留一小段时间，只学基础，不赶进度</li>\n<li>学到一个概念，就动手写个最小的例子验证</li>\n<li>遇到报错先自己查二十分钟，再去问</li>\n</ul>\n<blockquote>学得慢不可怕，可怕的是一直站在别人的理解上盖楼。</blockquote>\n<p>现在进度谈不上快，但再遇到问题时，心里多少有点谱了。这种踏实感，是直接拿到现成代码给不了的。</p>"
   },
   {
     "id": 3,
-    "title": "我的 2026 上半年阅读清单",
-    "slug": "reading-list-2026",
+    "title": "把日子过慢一点：我的周末通常这样安排",
     "category": "life",
-    "date": "2026-05-10",
-    "cover": "https://picsum.photos/seed/reading/800/400",
-    "excerpt": "分享一下这半年来读过的好书，涵盖技术、设计与个人成长。",
-    "tags": ["阅读", "书单", "生活"],
-    "content": "<p>阅读是我生活中不可或缺的部分。以下是今年上半年读过并值得推荐的几本书。</p><img src=\"https://picsum.photos/seed/bookshelf/700/350\" alt=\"书架\"><h2>技术类</h2><h3>《Designing Data-Intensive Applications》</h3><p>这本书被誉为分布式系统领域的圣经。它系统地讲解了数据系统背后的核心原理，从存储引擎到分布式一致性，每一章都值得反复阅读。</p><h3>《A Philosophy of Software Design》</h3><p>John Ousterhout 的这本书很薄，但每一页都是精华。\"Deep modules\" 的概念让我重新思考了什么是好的抽象。</p><h2>非技术类</h2><h3>《思考，快与慢》</h3><p>丹尼尔·卡尼曼的经典之作。理解了系统 1 和系统 2 的区别之后，看自己和他人的决策行为都多了一层视角。</p><blockquote>阅读不是为了炫耀，而是为了扩展认知的边界。</blockquote><hr><p>下半年计划多读一些设计和产品方面的书，欢迎推荐。</p>"
+    "date": "2026-05-18",
+    "excerpt": "不赶行程，不打卡。睡到自然醒，做顿简单的饭，出门走走，回来折腾点自己的小项目——这就是我最喜欢的周末。",
+    "tags": [
+      "周末",
+      "生活节奏",
+      "随想"
+    ],
+    "content": "<p>以前总觉得周末要安排得满满当当才算没浪费，后来发现，塞太满的周末过完比上班还累。现在我的周末基本没什么计划，只留几件固定想做的事。</p>\n<h2>上午属于睡觉和早饭</h2>\n<p>睡到自然醒，慢慢做一顿简单的早饭，边吃边想今天有没有特别想做的事。没有也行，发会儿呆也是安排。</p>\n<h2>下午出门走走，或者动手做点东西</h2>\n<p>天气好就出门散步，不定目的地，走到哪算哪。天气不好就窝在家里，继续捣鼓那些做到一半的小项目，或者给鱼缸换换水、擦擦缸壁。</p>\n<blockquote>休息不是把时间填满，是把节奏放下来。</blockquote>\n<p>这样的周末看起来什么都没干成，但每次过完，人都像充过电一样。我慢慢接受了：不是每个周末都要有成果，安安静静过完，也很好。</p>"
   },
   {
     "id": 4,
-    "title": "Git 工作流最佳实践",
-    "slug": "git-workflow-best-practices",
-    "category": "tech",
-    "date": "2026-05-05",
-    "cover": "https://picsum.photos/seed/gitflow/800/400",
-    "excerpt": "整理了团队协作中常用的 Git 工作流，包括分支策略、commit 规范与 code review 流程。",
-    "tags": ["Git", "工具", "协作"],
-    "content": "<p>良好的 Git 工作流能让团队协作事半功倍。</p><h2>分支策略</h2><h3>GitHub Flow</h3><p>最简单的分支模型：一个 main 分支 + 功能分支。适合持续部署的小团队。</p><ul><li>从 main 创建 feature 分支</li><li>开发完成后提交 PR</li><li>Review 通过后合并到 main</li><li>main 分支始终保持可部署状态</li></ul><h3>Git Flow</h3><p>更复杂的分支模型，适合有明确发布周期的项目：</p><ul><li><strong>main</strong> — 生产代码</li><li><strong>develop</strong> — 集成分支</li><li><strong>feature/*</strong> — 功能开发</li><li><strong>release/*</strong> — 发布准备</li><li><strong>hotfix/*</strong> — 紧急修复</li></ul><h2>Commit 规范</h2><pre><code>feat: 添加用户登录功能\nfix: 修复分页计数错误\ndocs: 更新 API 文档\nrefactor: 重构认证中间件</code></pre><blockquote>好的 commit message 能回答「为什么做这个改动」，而不仅仅是「做了什么」。</blockquote>"
+    "title": "几十块钱的小车项目，快乐不在贵",
+    "category": "build",
+    "date": "2026-05-12",
+    "excerpt": "一块开发板、一个小舵机、两个电机，拼出一辆能用手机控制的小车。零件都不贵，但焊第一根线时的紧张和跑起来那一刻的开心，很贵。",
+    "tags": [
+      "DIY",
+      "硬件",
+      "动手"
+    ],
+    "content": "<p>一直想试试把软件和硬件连起来，于是挑了个最入门的项目：做一辆能遥控的小车。开发板、舵机、电机、轮子、电池，零零散散加起来也就几十块钱。</p>\n<h2>最难的不是写代码，是焊线</h2>\n<p>代码部分有现成的思路可以参考，真正上手才发现，焊线才是考验。手抖、虚焊、线接反，轮子第一次通电时只往一个方向转，我对着接线图查了半天，才发现是两根线接反了。</p>\n<h2>跑起来那一刻</h2>\n<p>手机连上小车自己开的热点，打开控制页面，按下前进——它真的动了。虽然转向有点飘，走线也不直，但那种「我写的东西在现实里动起来了」的感觉，和在屏幕上看到输出完全不一样。</p>\n<blockquote>便宜的零件也能带来很实在的成就感，前提是你真的动手把它做完。</blockquote>\n<p>下一步想给它加个简单的避障。慢慢来，反正快乐不在贵，在折腾的过程里。</p>"
   },
   {
     "id": 5,
-    "title": "TypeScript 泛型完全指南",
-    "slug": "typescript-generics-guide",
-    "category": "tech",
-    "date": "2026-04-28",
-    "cover": "https://picsum.photos/seed/typescript/800/400",
-    "excerpt": "深入理解 TypeScript 泛型——从基础用法到高级模式，让你的类型定义更灵活、更安全。",
-    "tags": ["TypeScript", "前端", "类型系统"],
-    "content": "<p>泛型是 TypeScript 最强大的特性之一。</p><h2>基础用法</h2><pre><code>function identity&lt;T&gt;(arg: T): T {\n  return arg;\n}</code></pre><h2>泛型约束</h2><p>使用 <code>extends</code> 关键字限制泛型参数：</p><pre><code>interface Lengthwise { length: number; }\nfunction logLength&lt;T extends Lengthwise&gt;(arg: T): T {\n  console.log(arg.length);\n  return arg;\n}</code></pre><h2>泛型工具类型</h2><ul><li><code>Partial&lt;T&gt;</code> — 所有属性变为可选</li><li><code>Required&lt;T&gt;</code> — 所有属性变为必填</li><li><code>Pick&lt;T, K&gt;</code> — 选取指定属性</li><li><code>Omit&lt;T, K&gt;</code> — 排除指定属性</li><li><code>Record&lt;K, T&gt;</code> — 构造对象类型</li></ul><blockquote>善用泛型可以让你的代码在灵活和类型安全之间找到完美平衡。</blockquote>"
+    "title": "网络这件事，我是从一次次连不上开始懂的",
+    "category": "learn",
+    "date": "2026-05-08",
+    "excerpt": "以前网络出问题只会重启。现在我学会了先分清是设备、局域网还是外面的问题——排障的思路，其实就是学网络最快的路。",
+    "tags": [
+      "网络",
+      "排障",
+      "经验"
+    ],
+    "content": "<p>说来惭愧，我对网络的理解，基本都是被「连不上」逼出来的。某个应用突然打不开、某个服务一直转圈，每一次折腾半天修好，都能顺带搞懂一点新东西。</p>\n<h2>先分层，再动手</h2>\n<p>现在遇到问题，我不再上来就改设置，而是先问三句：是只有这台设备不行，还是全家都不行？是只有一个应用不行，还是全都 不行？换个网络环境，还行不行？</p>\n<ul>\n<li>只有一台设备不行，多半是这台设备自己的设置</li>\n<li>只有一个应用不行，多半和它走的线路有关</li>\n<li>换个环境就好了，说明问题不在应用本身</li>\n</ul>\n<h2>一次只改一处</h2>\n<p>这是我吃过亏才学会的：排障时一次只改一个设置，改完就测。一次改三处，就算好了，你也不知道是哪一处起的作用，下次还会再栽一遍。</p>\n<blockquote>排障的本质不是运气，是缩小范围。</blockquote>\n<p>把每次折腾的结论记下来，慢慢就攒出了一套自己的排查顺序。这大概就是「从用网络到懂一点网络」的开始。</p>"
   },
   {
     "id": 6,
-    "title": "搭建个人开发环境：终端、编辑器与插件",
-    "slug": "dev-environment-setup",
-    "category": "tech",
-    "date": "2026-04-20",
-    "cover": "https://picsum.photos/seed/terminal/800/400",
-    "excerpt": "分享我的开发环境配置，包括终端美化、VS Code 插件推荐以及效率提升技巧。",
-    "tags": ["工具", "效率", "开发环境"],
-    "content": "<p>一套趁手的开发环境能极大提升工作效率。</p><h2>终端</h2><p>使用 Windows Terminal + PowerShell 7，搭配 Oh My Posh 做主题美化。</p><h2>VS Code 配置</h2><p>以下是我必备的扩展：</p><ul><li><strong>Prettier</strong> — 代码格式化</li><li><strong>ESLint</strong> — 代码检查</li><li><strong>GitLens</strong> — Git 增强</li><li><strong>GitHub Copilot</strong> — AI 辅助编程</li><li><strong>Error Lens</strong> — 内联显示错误</li></ul><h2>字体</h2><p>推荐使用 JetBrains Mono 或 Cascadia Code，它们都支持连字（ligatures），让代码更具可读性。</p><blockquote>工具不是目的，效率才是。不要花太多时间折腾配置。</blockquote>"
+    "title": "养一缸水，学会等",
+    "category": "life",
+    "date": "2026-04-30",
+    "excerpt": "鱼缸教会我的事：水要慢慢养，藻要慢慢清，很多事急不得。每天看几分钟游来游去，心就静下来了。",
+    "tags": [
+      "鱼缸",
+      "耐心",
+      "日常"
+    ],
+    "content": "<p>家里有一口不大的鱼缸，几条小鱼，一些帮着清理残渣的小家伙。养的时间不长，却意外地成了我每天最放松的几分钟。</p>\n<h2>新手最容易犯的错：太勤快</h2>\n<p>刚开始总想动手：今天换点水，明天洗洗过滤，后天觉得藻多了又想彻底清理。后来才明白，鱼缸是个小生态，最怕折腾。水质稳定，比什么都重要。</p>\n<h2>绿藻来了，我没再慌</h2>\n<p>缸壁长绿藻那阵子，我差点把整缸翻掉。查了才知道，适量的藻说明光照和营养有点过剩，减一点光、少喂一点、让小家伙们慢慢啃，比下药和大换水都管用。果然，几周后自己就平衡了。</p>\n<blockquote>有些问题不是解决掉的，是等它自己平衡过来的。</blockquote>\n<p>现在每天喂食的时候看它们一会儿，什么都不想。这口缸没教我什么大道理，只提醒我一件小事：慢，不等于没在变好。</p>"
   },
   {
     "id": 7,
-    "title": "周末烘焙手记：从零开始做面包",
-    "slug": "weekend-baking-bread",
-    "category": "life",
-    "date": "2026-04-15",
-    "cover": "https://picsum.photos/seed/bread/800/400",
-    "excerpt": "一个程序员的烘焙入门记录。原来做面包和写代码有这么多相似之处。",
-    "tags": ["烘焙", "生活", "周末"],
-    "content": "<p>写代码和做面包有什么共同点？都需要耐心、精确、以及接受失败的勇气。</p><img src=\"https://picsum.photos/seed/baking/700/350\" alt=\"面包\"><h2>第一次尝试</h2><p>跟着网上的教程，我开始了第一次面包制作。结果？一个硬得像砖头的东西。酵母没发酵好，水温太高。</p><h2>第二次改进</h2><p>这次我严格控制了每个变量：水温 35°C、发酵时间 90 分钟、烤箱预热充分。成品好了很多。</p><blockquote>做面包就像 debug——每次失败都在告诉你哪里出了问题，关键是你是否愿意认真分析并修正。</blockquote><h2>心得</h2><p>现在每隔一个周末就会做一次面包。揉面的过程很解压，比盯着 bug 舒服多了。</p>"
+    "title": "我的文件整理原则：找得到，比存得多重要",
+    "category": "build",
+    "date": "2026-04-22",
+    "excerpt": "硬盘里存了多少东西不重要，重要的是要用的时候能不能在半分钟内找到。分享我现在用的笨办法：少分层、好命名、定期清。",
+    "tags": [
+      "文件管理",
+      "整理",
+      "效率"
+    ],
+    "content": "<p>以前我的文件是这样的：桌面一层、下载文件夹一层、各种「新建文件夹」和「最终版2」。存的时候随手一放，找的时候翻天覆地。</p>\n<h2>现在只守三条规矩</h2>\n<ul>\n<li><strong>层级不超过三层</strong>：再深，找的时候一定会烦</li>\n<li><strong>名字带上日期和主题</strong>：比如「2026-04 学习笔记」，一眼知道是什么</li>\n<li><strong>临时文件单独放</strong>：定期整个清掉，不心疼</li>\n</ul>\n<h2>工具只解决一半问题</h2>\n<p>搜索工具再强，也救不了乱命名。真正让效率变高的，不是换了什么软件，而是存文件那一瞬间多花了三秒钟想一想：以后我会用什么词找它？</p>\n<blockquote>整理的核心不是收纳，是给未来的自己留路标。</blockquote>\n<p>这套办法谈不上高级，但坚持下来之后，我再没出现过「我明明存过，怎么找不到了」的情况。</p>"
   },
   {
     "id": 8,
-    "title": "为什么要写技术博客",
-    "slug": "why-tech-blogging",
-    "category": "notes",
-    "date": "2026-04-08",
-    "cover": "https://picsum.photos/seed/writing/800/400",
-    "excerpt": "谈谈写技术博客的意义——不仅是为了分享，更是为了思考和成长。",
-    "tags": ["写作", "成长", "思考"],
-    "content": "<p>写博客是一种「输出倒逼输入」的学习方式。</p><h2>加深理解</h2><p>当你试图把一个问题讲清楚，你会发现很多自以为理解了的地方其实很模糊。写作迫使你真正吃透一个概念。</p><h2>积累知识库</h2><p>博客是你个人的知识库。遇到类似问题时直接查阅自己的文章，比重新搜索要高效得多。</p><h2>建立连接</h2><p>通过博客可以认识志同道合的人。很多合作机会都是从一篇博客开始的。</p><blockquote>不需要等到成为专家才开始写。记录学习过程本身就有价值。</blockquote><h2>如何开始</h2><ul><li>选一个你最近学到的东西</li><li>用最简单的语言写出来</li><li>加上代码示例</li><li>发布，然后写下一篇</li></ul><p>坚持比完美更重要。</p>"
+    "title": "学一样东西，我现在只问三个问题",
+    "category": "learn",
+    "date": "2026-04-15",
+    "excerpt": "它解决什么问题？我能不能先做出一个最小版本？卡住了我去哪查？想清楚这三件事，再难的东西都能先上路。",
+    "tags": [
+      "学习方法",
+      "自学",
+      "复盘"
+    ],
+    "content": "<p>以前学新东西，我的习惯是先找一套完整教程，从第一页老老实实看到最后。结果常常是看到第三章就搁置了，合上书，什么都没留下。</p>\n<h2>现在先问三个问题</h2>\n<ol>\n<li><strong>它解决什么问题？</strong>不知道用途的概念，背下来也会很快忘</li>\n<li><strong>最小版本是什么样？</strong>先做出一个能跑的最小例子，再往上加</li>\n<li><strong>卡住了去哪查？</strong>提前知道该翻文档还是搜报错，能省很多焦虑</li>\n</ol>\n<h2>学完要留个痕迹</h2>\n<p>每次学完，我会用自己的话把关键点写下来，哪怕只有三行。写不出来的地方，就是没真懂的地方——这个检验方法，比做十道选择题都准。</p>\n<blockquote>自学的分水岭，不在于看了多少，而在于能不能用自己的话讲出来。</blockquote>\n<p>这个博客里的学习笔记，大多就是这样攒下来的。写给别人看是顺便，主要是写给下次卡住的自己。</p>"
   },
   {
     "id": 9,
-    "title": "咖啡入门指南：从速溶到手冲",
-    "slug": "coffee-brewing-guide",
+    "title": "少刷一点手机，多留一点空白",
     "category": "life",
-    "date": "2026-04-01",
-    "cover": "https://picsum.photos/seed/coffee/800/400",
-    "excerpt": "告别速溶咖啡，走进手冲的世界。一篇给程序员的咖啡入门指南。",
-    "tags": ["咖啡", "生活", "入门"],
-    "content": "<p>咖啡和编程有一种天然的契合。</p><img src=\"https://picsum.photos/seed/coffeebeans/700/350\" alt=\"咖啡\"><h2>必要设备</h2><ul><li><strong>手冲壶</strong> — 控制水流，入门款即可</li><li><strong>滤杯 + 滤纸</strong> — V60 是经典之选</li><li><strong>磨豆机</strong> — 现磨是品质的关键</li><li><strong>厨房秤</strong> — 精确控制粉水比</li></ul><h2>基本参数</h2><ul><li>粉水比：1:15 ~ 1:17</li><li>水温：88°C ~ 93°C</li><li>研磨度：中等偏细</li><li>萃取时间：2分30秒 ~ 3分</li></ul><blockquote>咖啡的世界和编程一样，有无数变量可以调优。但最重要的还是——享受过程。</blockquote>"
+    "date": "2026-04-08",
+    "excerpt": "有段时间每天盯着屏幕十几个小时，眼睛累，脑子更累。试着给自己留一些不刷手机的时间后，发现无聊原来没那么可怕。",
+    "tags": [
+      "手机",
+      "注意力",
+      "日常"
+    ],
+    "content": "<p>有一次无意中看了一眼屏幕使用时间，被那个数字吓了一跳。一天里那么多个小时，不知不觉就滑过去了，滑完却想不起来到底看了些什么。</p>\n<h2>我没有戒手机，只是换了几个习惯</h2>\n<ul>\n<li>吃饭时手机扣着放，不边吃边刷</li>\n<li>睡前最后一小时，把手机放到够不着的地方</li>\n<li>想刷的时候先问自己：我是想看什么，还是只是手闲</li>\n</ul>\n<h2>空白时间里冒出来的东西</h2>\n<p>神奇的是，不刷手机的那些时间并没有想象中难熬。发呆的时候，反而会想起一些搁置很久的点子：想做的小工具、想学的东西、想写下来的事。这个博客的好几篇文章，都是在那种空白里想出来的。</p>\n<blockquote>注意力放在哪，日子就长成什么样。</blockquote>\n<p>我做不到完全自律，偶尔还是会刷过头。但至少现在，我知道那种被推着走的感觉长什么样，也能在发现的时候停下来。</p>"
   },
   {
     "id": 10,
-    "title": "VS Code 快捷操作效率提升指南",
-    "slug": "vscode-productivity-guide",
-    "category": "notes",
+    "title": "我给自己做的小工具，都是为了省一步",
+    "category": "build",
+    "date": "2026-04-01",
+    "excerpt": "本地传文件、整理下载文件夹、把常用操作合成一个按钮……这些小工具没一个能拿出去卖，但每一个都真实地省了我的时间。",
+    "tags": [
+      "自建工具",
+      "效率",
+      "动手"
+    ],
+    "content": "<p>盘点了一下，我给自己做的小工具都有一个共同点：都小得不像话。没有一个功能超过三项，但每一个都对应着一个我反复遇到的麻烦。</p>\n<h2>判断值不值得做的标准</h2>\n<p>很简单：一件烦心事，如果每周都要手动重复三遍以上，就值得花点时间把它自动化。哪怕工具本身要写半天——因为它会在之后的每一次使用里慢慢把时间赚回来。</p>\n<h2>做小工具的意外收获</h2>\n<p>工具本身省的时间其实有限，更大的收获在过程里：为了做本地传文件的工具，我搞懂了局域网和端口；为了自动整理文件，我把脚本的基础补上了。</p>\n<blockquote>需求是最好的老师，自己给自己布置的作业，做起来最有劲。</blockquote>\n<p>所以我一直觉得，学编程最好的练习不是刷题，而是盯着自己的生活看：还有哪一步，是在白白重复？</p>"
+  },
+  {
+    "id": 11,
+    "title": "把博客当成给自己的备忘录",
+    "category": "learn",
     "date": "2026-03-25",
-    "cover": "https://picsum.photos/seed/vscode/800/400",
-    "excerpt": "掌握这些 VS Code 快捷键和技巧，让你的编码效率翻倍。",
-    "tags": ["VS Code", "效率", "工具"],
-    "content": "<p>VS Code 是目前最流行的代码编辑器。但很多人只用了它 20% 的功能。</p><h2>必学快捷键</h2><ul><li><code>Ctrl+P</code> — 快速打开文件</li><li><code>Ctrl+Shift+P</code> — 命令面板</li><li><code>Ctrl+D</code> — 选中下一个相同词</li><li><code>Ctrl+Shift+L</code> — 选中所有相同词</li><li><code>Alt+↑/↓</code> — 移动当前行</li><li><code>Ctrl+/</code> — 切换注释</li></ul><h2>多光标编辑</h2><p>按住 <code>Alt</code> 点击多个位置即可创建多个光标，同时编辑多处文本。</p><h2>代码片段</h2><p>自定义常用的代码模板，减少重复输入。</p><blockquote>每天学一个快捷键，一个月后你的操作速度会让你自己惊讶。</blockquote>"
+    "excerpt": "这个小站没什么流量，我也不太在意。它最大的用处，是在我下次遇到同样问题的时候，能搜到自己写过的答案。",
+    "tags": [
+      "博客",
+      "写作",
+      "复盘"
+    ],
+    "content": "<p>说实话，这个博客写了这么久，看的人一直不多。但我还是在写，因为它对我最实际的用处，从来不是被多少人看到。</p>\n<h2>写下来，才发现自己没真懂</h2>\n<p>很多东西当时觉得「差不多明白了」，一动笔就卡住：这一步为什么这样？那个结论的前提是什么？写作是最诚实的检验，它不接受含糊。</p>\n<h2>未来的自己是第一读者</h2>\n<p>排障的步骤、踩过的坑、试错的结论，我都尽量写清楚背景再存下来。几个月后再遇到同样的问题，翻出自己写的记录，三分钟解决——这种时刻，写博客的回报就到账了。</p>\n<blockquote>记录不是为了纪念，是为了下次不用从头再来。</blockquote>\n<p>当然，如果偶尔有人路过，看完觉得有点用，那就算是额外的惊喜了。</p>"
+  },
+  {
+    "id": 12,
+    "title": "写在重新开始之前：这个小站想记些什么",
+    "category": "life",
+    "date": "2026-03-18",
+    "excerpt": "重新整理这个小站的时候想了想，它到底要记什么。答案很朴素：记我做过的东西、学到的东西，和普通日子里的小事。",
+    "tags": [
+      "重新开始",
+      "随想",
+      "写作"
+    ],
+    "content": "<p>这是这个小站的第一篇文章。动手写之前，我先问了自己一个问题：这里到底要记些什么？</p>\n<h2>三类东西</h2>\n<ul>\n<li><strong>折腾记录</strong>：做过的、改过的、踩过坑的，记过程也记结论</li>\n<li><strong>学习笔记</strong>：把学到的东西用自己的话重说一遍</li>\n<li><strong>日常随想</strong>：普通日子里的小观察，不必有什么大道理</li>\n</ul>\n<h2>不给自己定 KPI</h2>\n<p>不追求日更，不追求篇篇都有用。想写就写，写完就放着。这个小站的节奏，就跟我过日子一样：慢一点，但别停。</p>\n<blockquote>开始不需要理由，先写下第一篇，后面的自然会来。</blockquote>\n<p>就从这里开始吧。</p>"
   }
 ]

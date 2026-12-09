@@ -1,1025 +1,331 @@
-/* ================================================================
-   main.js — 数学星空 · 华丽的交互逻辑
-   ================================================================ */
-
-// ============================
-// 🎲 粒子星座系统
-// ============================
-
-const particleCanvas = document.getElementById('particleCanvas');
-const pCtx = particleCanvas.getContext('2d');
-
-let particles = [];
-let mouseX = -1000;
-let mouseY = -1000;
-const particleCount = 80;
-
-function resizeParticleCanvas() {
-  particleCanvas.width = window.innerWidth;
-  particleCanvas.height = document.documentElement.scrollHeight;
-}
-
-const mathSymbols = ['π', '∑', '∞', '∆', '∫', '√', 'θ', 'λ', 'α', 'β', '≈', '±', '×', '÷', '∴'];
-
-function createParticles() {
-  particles = [];
-  for (let i = 0; i < particleCount; i++) {
-    const isSymbol = Math.random() < 0.15;
-    particles.push({
-      x: Math.random() * particleCanvas.width,
-      y: Math.random() * particleCanvas.height,
-      r: Math.random() * 2 + 0.8,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      opacity: Math.random() * 0.6 + 0.15,
-      pulse: Math.random() * Math.PI * 2,
-      pulseSpeed: Math.random() * 0.02 + 0.01,
-      isSymbol: isSymbol,
-      symbol: isSymbol ? mathSymbols[Math.floor(Math.random() * mathSymbols.length)] : null,
-    });
-  }
-}
-
-function drawParticles() {
-  pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-
-  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  const lineColor = isLight ? '124, 92, 252' : '180, 160, 255';
-  const dotColor = isLight ? '99, 102, 241' : '199, 185, 255';
-
-  particles.forEach((p, i) => {
-    // 更新位置
-    p.x += p.vx;
-    p.y += p.vy;
-    p.pulse += p.pulseSpeed;
-
-    // 边界回弹
-    if (p.x < 0 || p.x > particleCanvas.width) p.vx *= -1;
-    if (p.y < 0 || p.y > particleCanvas.height) p.vy *= -1;
-
-    // 鼠标吸引
-    const dxm = p.x - mouseX;
-    const dym = p.y - mouseY;
-    const distM = Math.sqrt(dxm * dxm + dym * dym);
-    if (distM < 200 && distM > 0) {
-      const force = 0.02 * (1 - distM / 200);
-      p.vx += (dxm / distM) * force;
-      p.vy += (dym / distM) * force;
-      // 速度阻尼
-      p.vx *= 0.995;
-      p.vy *= 0.995;
-    }
-
-    const currentOpacity = p.opacity + Math.sin(p.pulse) * 0.15;
-
-    // 连线
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = p.x - particles[j].x;
-      const dy = p.y - particles[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 140) {
-        pCtx.beginPath();
-        pCtx.moveTo(p.x, p.y);
-        pCtx.lineTo(particles[j].x, particles[j].y);
-        const lineAlpha = 0.07 * (1 - dist / 140);
-        pCtx.strokeStyle = `rgba(${lineColor}, ${lineAlpha})`;
-        pCtx.lineWidth = 0.6;
-        pCtx.stroke();
-      }
-    }
-
-    // 绘制粒子
-    pCtx.beginPath();
-    if (p.isSymbol && p.r > 1.2) {
-      // 数学符号粒子 — 更大更亮
-      pCtx.arc(p.x, p.y, p.r + 4, 0, Math.PI * 2);
-      pCtx.fillStyle = `rgba(${dotColor}, ${currentOpacity * 0.3})`;
-      pCtx.fill();
-      pCtx.font = `${p.r * 8}px "Segoe UI", sans-serif`;
-      pCtx.fillStyle = `rgba(${dotColor}, ${currentOpacity + 0.15})`;
-      pCtx.textAlign = 'center';
-      pCtx.textBaseline = 'middle';
-      pCtx.fillText(p.symbol, p.x, p.y);
-    } else {
-      // 普通光点
-      pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      const gradient = pCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2);
-      gradient.addColorStop(0, `rgba(${dotColor}, ${currentOpacity})`);
-      gradient.addColorStop(1, `rgba(${dotColor}, 0)`);
-      pCtx.fillStyle = gradient;
-      pCtx.fill();
-      // 光晕
-      pCtx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2);
-      pCtx.fillStyle = `rgba(${dotColor}, ${currentOpacity * 0.2})`;
-      pCtx.fill();
-    }
-  });
-
-  requestAnimationFrame(() => {
-    resizeParticleCanvas();
-    drawParticles();
-  });
-}
-
-resizeParticleCanvas();
-createParticles();
-drawParticles();
-
-window.addEventListener('resize', () => {
-  resizeParticleCanvas();
-  createParticles();
-});
-
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY + window.scrollY;
-});
-
-// ============================
-// 🌠 流星效果
-// ============================
-
-const starCanvas = document.getElementById('shootingStarCanvas');
-const sCtx = starCanvas.getContext('2d');
-
-function resizeStarCanvas() {
-  starCanvas.width = window.innerWidth;
-  starCanvas.height = document.documentElement.scrollHeight;
-}
-
-let shootingStars = [];
-
-function spawnShootingStar() {
-  shootingStars.push({
-    x: Math.random() * starCanvas.width * 0.8,
-    y: Math.random() * starCanvas.height * 0.3,
-    len: Math.random() * 100 + 60,
-    speed: Math.random() * 8 + 6,
-    opacity: Math.random() * 0.5 + 0.3,
-    angle: Math.PI / 6 + (Math.random() - 0.5) * 0.3,
-    life: 0,
-    maxLife: Math.random() * 40 + 30,
-    width: Math.random() * 1.5 + 0.8,
-  });
-}
-
-function drawShootingStars() {
-  sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
-
-  shootingStars = shootingStars.filter(s => s.life < s.maxLife);
-
-  shootingStars.forEach(s => {
-    s.life++;
-    const progress = s.life / s.maxLife;
-    s.x += Math.cos(s.angle) * s.speed;
-    s.y += Math.sin(s.angle) * s.speed;
-
-    const alpha = progress < 0.2
-      ? progress / 0.2
-      : 1 - (progress - 0.2) / 0.8;
-
-    const endX = s.x - Math.cos(s.angle) * s.len;
-    const endY = s.y - Math.sin(s.angle) * s.len;
-
-    const gradient = sCtx.createLinearGradient(s.x, s.y, endX, endY);
-    gradient.addColorStop(0, `rgba(200, 180, 255, ${alpha * s.opacity})`);
-    gradient.addColorStop(1, `rgba(200, 180, 255, 0)`);
-
-    sCtx.beginPath();
-    sCtx.moveTo(s.x, s.y);
-    sCtx.lineTo(endX, endY);
-    sCtx.strokeStyle = gradient;
-    sCtx.lineWidth = s.width;
-    sCtx.lineCap = 'round';
-    sCtx.stroke();
-
-    // 头部亮点
-    sCtx.beginPath();
-    sCtx.arc(s.x, s.y, s.width * 2, 0, Math.PI * 2);
-    sCtx.fillStyle = `rgba(255, 255, 255, ${alpha * s.opacity * 1.2})`;
-    sCtx.fill();
-  });
-
-  requestAnimationFrame(() => {
-    resizeStarCanvas();
-    drawShootingStars();
-  });
-}
-
-resizeStarCanvas();
-drawShootingStars();
-
-// 随机生成流星
-setInterval(() => {
-  if (Math.random() < 0.25) spawnShootingStar();
-}, 2000);
-
-// 初始生成几颗
-for (let i = 0; i < 3; i++) {
-  setTimeout(() => spawnShootingStar(), i * 800);
-}
-
-// ============================
-// 🖱 鼠标光晕
-// ============================
-
-const cursorGlow = document.getElementById('cursorGlow');
-let glowTimeout;
-
-document.addEventListener('mousemove', (e) => {
-  cursorGlow.style.left = e.clientX + 'px';
-  cursorGlow.style.top = e.clientY + 'px';
-  cursorGlow.classList.add('visible');
-  clearTimeout(glowTimeout);
-  glowTimeout = setTimeout(() => cursorGlow.classList.remove('visible'), 2000);
-});
-
-// ============================
-// ⚙ 数据加载配置
-// ============================
-
-const API_BASE = '';
-const USE_API = !window.location.protocol.startsWith('file');
-
-// ============================
-// 📝 博客数据 — 数学老师孙飞扬
-// ============================
-
-const fallbackPosts = [
-  {
-    id: 1,
-    title: '函数教学心得：如何让学生爱上抛物线',
-    slug: 'teaching-parabola',
-    category: 'teaching',
-    date: '2026-05-28',
-    cover: 'https://picsum.photos/seed/parabola/800/400',
-    excerpt: '在王庆坨中学教了这么多年，发现把抛物线和生活中的投篮、喷泉联系起来，学生们的眼睛真的会发光。',
-    tags: ['教学心得', '函数', '课堂技巧'],
-    content: `
-      <p>来王庆坨中学教书的这几年，函数一直是我最喜欢教的章节，尤其是<strong>二次函数与抛物线</strong>。</p>
-      <h2>为什么要教好抛物线？</h2>
-      <p>二次函数是高中数学的核心内容。它不仅是高考必考，更是连接代数与几何的重要桥梁。但很多学生对它望而生畏。</p>
-      <img src="https://picsum.photos/seed/mathclass/700/350" alt="数学课堂">
-      <h2>把投篮带进教室</h2>
-      <p>有一次上课，我问学生："你们喜欢打篮球吗？"全班都来劲了。我说："其实你投出去的每一个球，走的都是抛物线。"</p>
-      <p>然后在黑板上画了坐标系，让他们思考：如果篮筐在 (3, 0)，球从 (0, 2) 出手——那么这条抛物线应该怎么求？</p>
-      <blockquote>数学课堂最需要的，就是把抽象的公式和学生的生活连接起来。一旦连接建立，他们就再也不会觉得数学是"没用"的了。</blockquote>
-      <h2>王庆坨中学的实践</h2>
-      <p>我们学校虽然不在天津市中心，但孩子们的求知欲一点不差。我还带他们在操场上用水枪画抛物线——看着水花在空中划出弧线，他们都兴奋地喊："老师！真的是抛物线！"</p>
-      <p>那一刻，我觉得当一个数学老师，值了。</p>
-      <hr>
-      <p>下篇准备写写<strong>三角函数</strong>的教学方法，敬请期待！</p>
-    `,
-  },
-  {
-    id: 2,
-    title: '黄金分割：自然界最美的数学密码',
-    slug: 'golden-ratio-beauty',
-    category: 'math',
-    date: '2026-05-22',
-    cover: 'https://picsum.photos/seed/golden/800/400',
-    excerpt: '从向日葵的种子排列到帕特农神庙，黄金分割 φ = 1.618... 藏在大自然的每一个角落。',
-    tags: ['数学之美', '黄金分割', '趣味数学'],
-    content: `
-      <p>数学最迷人的地方在于——它不只是人类发明的工具，更像是我们<b>发现</b>的宇宙规律。黄金分割 φ 就是最好的例子。</p>
-      <h2>什么是黄金分割？</h2>
-      <p>将一条线段分成两段，使得全长与较长段之比等于较长段与较短段之比。这个比值约为 <code>1.6180339887...</code>，用希腊字母 φ 表示。</p>
-      <pre><code>φ = (1 + √5) / 2 ≈ 1.618</code></pre>
-      <img src="https://picsum.photos/seed/sunflower/700/350" alt="向日葵的斐波那契螺旋">
-      <h2>斐波那契数列的奇迹</h2>
-      <p>斐波那契数列：1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89...</p>
-      <p>有趣的是：<strong>相邻两项的比值会越来越接近黄金分割！</strong></p>
-      <ul>
-        <li>3/2 = 1.5</li>
-        <li>5/3 ≈ 1.667</li>
-        <li>8/5 = 1.6</li>
-        <li>13/8 = 1.625</li>
-        <li>89/55 ≈ 1.61818...</li>
-      </ul>
-      <blockquote>大自然用最简单的规则，创造了最精妙的比例。这让我每次讲数列的时候都充满敬畏。</blockquote>
-      <h2>课堂小实验</h2>
-      <p>我让学生们量自己的身高和肚脐到脚底的距离，算出比值——大多数人都接近 1.6。看到结果时，全班都"哇"了。这就是数学的魅力。</p>
-    `,
-  },
-  {
-    id: 3,
-    title: '天津武清生活记：从早点摊到运河边',
-    slug: 'wuqing-life-diary',
-    category: 'life',
-    date: '2026-05-18',
-    cover: 'https://picsum.photos/seed/wuqing/800/400',
-    excerpt: '作为一个土生土长的天津武清人，想跟你聊聊这片土地上最真实的烟火气。',
-    tags: ['天津', '武清', '生活'],
-    content: `
-      <p>我是一个<b>天津武清人</b>，从小在运河边长大。这份对家乡的感情，和数学一样深。</p>
-      <h2>武清的早晨</h2>
-      <p>武清的早晨从一碗<b>锅巴菜</b>开始。楼下的早点铺，老板老张每天四点半起来熬卤。锅巴菜配一个烧饼，五块钱，吃完了骑电动车去王庆坨中学上课——这就是我的日常。</p>
-      <img src="https://picsum.photos/seed/tianjin/700/350" alt="天津武清">
-      <h2>王庆坨镇的故事</h2>
-      <p>王庆坨是武清的一个镇，离天津市中心大概40分钟车程。这里的节奏比市区慢很多，但人情味浓。走在街上，三步一个熟人，五步一个学生家长。有时候买菜都能碰上学生，他们会喊一声"孙老师好"——那种感觉，暖洋洋的。</p>
-      <blockquote>天津人的快乐很简单：煎饼果子多加个蛋，运河边上晒晒太阳，听一段相声能笑一整天。</blockquote>
-      <h2>周末时光</h2>
-      <p>周末我喜欢沿着运河散步，或者去佛罗伦萨小镇逛逛。有时候一个人坐在河边，看着运河水悠悠地流，想一些数学题，或者什么都不想——这就是我作为<b>单身青年</b>最简单也最自在的日子。</p>
-      <p>当然，如果哪天能遇到一个愿意一起逛运河的人，那就更好啦。😄</p>
-    `,
-  },
-  {
-    id: 4,
-    title: '概率论与生活：为什么你总是排在最慢的队伍',
-    slug: 'probability-slowest-queue',
-    category: 'math',
-    date: '2026-05-12',
-    cover: 'https://picsum.photos/seed/probability/800/400',
-    excerpt: '用数学解释生活中的"倒霉定律"——不是运气差，是概率在跟你开玩笑。',
-    tags: ['概率论', '趣味数学', '生活数学'],
-    content: `
-      <p>你有没有这样一种感觉：每次在超市排队结账，你选的那条队伍总是最慢的？作为一个数学老师，我可以告诉你——这不是玄学，是<b>概率</b>。</p>
-      <h2>排队问题的数学本质</h2>
-      <p>假设有 N 条队伍，每条队伍结账时间是独立同分布的随机变量。那么：</p>
-      <ul>
-        <li>你选中最快队伍的概率 = 1/N</li>
-        <li>你选不中最快队伍的概率 = 1 - 1/N</li>
-        <li>如果有 5 条队伍，你有 <strong>80%</strong> 的概率选不到最快的！</li>
-      </ul>
-      <h2>幸存者偏差</h2>
-      <p>更重要的一点：当你是队伍中最慢的那个时，你会<b>格外在意</b>。而当你顺利快速结账时，你根本不会想起这件事。这就叫"选择性记忆"。</p>
-      <blockquote>理解了概率，你会发现很多"倒霉"其实都是被我们的大脑放大了。</blockquote>
-      <h2>课堂上的博弈实验</h2>
-      <p>我经常在概率课上带学生玩一个小游戏：让大家猜硬币正反。连续猜对三次的同学会觉得自己有"天赋"，而实际上这纯粹是概率的随机波动。</p>
-      <p>数学的意义之一，就是教会我们<b>理性地看待世界</b>——包括自己的"好运"和"倒霉"。</p>
-    `,
-  },
-  {
-    id: 5,
-    title: '高中数学备课札记：如何让课堂不再枯燥',
-    slug: 'lesson-prep-notes',
-    category: 'teaching',
-    date: '2026-05-08',
-    cover: 'https://picsum.photos/seed/classroom/800/400',
-    excerpt: '分享我在王庆坨中学的备课心得——数学课堂可以很有趣，关键在于怎么讲。',
-    tags: ['教学心得', '备课', '教育'],
-    content: `
-      <p>教学是一门艺术，尤其当你面对的是正值青春期的<b>高中生</b>时。</p>
-      <h2>第一原则：故事先行</h2>
-      <p>我从不直接给公式。讲三角函数之前，我会先讲古人如何用日影测量地球周长——<b>埃拉托色尼</b>在公元前240年就做到了。学生们一听故事就来劲了，然后再引出正切的概念，效果完全不同。</p>
-      <img src="https://picsum.photos/seed/teaching/700/350" alt="备课笔记">
-      <h2>第二原则：可视化</h2>
-      <p>现在的孩子是视觉一代。我花了很长时间学会了用 GeoGebra 做动态几何演示。比如讲导数时，一条切线沿着曲线滑动，学生能直观地看到斜率的变化。</p>
-      <h2>第三原则：不怕犯错</h2>
-      <p>我经常在课堂上故意算错一步，然后让学生来找茬。找到的学生会有一种"赢了老师"的成就感——实际上这是我最希望看到的：<b>他们开始主动思考了</b>。</p>
-      <blockquote>一个好的老师不是告诉学生答案，而是点燃他们寻找答案的欲望。</blockquote>
-      <h2>王庆坨的孩子们</h2>
-      <p>武清不是市中心，我们的资源比不上市区名校，但孩子们的潜力是一样的。我能做的就是让每一节课都比上一节更精彩一点。看到他们从"数学好难"变成"数学还挺有意思"，就是最大的欣慰。</p>
-    `,
-  },
-  {
-    id: 6,
-    title: '宇宙的数学语言：从开普勒到爱因斯坦',
-    slug: 'math-language-of-universe',
-    category: 'math',
-    date: '2026-04-30',
-    cover: 'https://picsum.photos/seed/universe/800/400',
-    excerpt: '为什么说数学是宇宙的语言？从行星运动到相对论，每一次物理革命都是数学的胜利。',
-    tags: ['数学之美', '物理', '科学史'],
-    content: `
-      <p>伽利略说过："<b>数学是上帝书写宇宙的语言</b>。"作为一个数学老师，这句话每次读到都让我起鸡皮疙瘩。</p>
-      <h2>开普勒的行星运动定律</h2>
-      <p>1609年，开普勒在分析第谷·布拉赫的观测数据时发现：行星绕太阳运行的轨道是<b>椭圆</b>，太阳在其中一个焦点上。这是数学揭示宇宙规律的经典案例。</p>
-      <pre><code>r = a(1 - e²) / (1 + e·cosθ)</code></pre>
-      <p>这个简洁的极坐标方程，描述的却是浩瀚星空中每一颗行星的轨迹。</p>
-      <img src="https://picsum.photos/seed/space/700/350" alt="星空">
-      <h2>牛顿的万有引力</h2>
-      <p>牛顿用微积分证明了——开普勒三大定律可以从万有引力定律中推导出来：</p>
-      <pre><code>F = G·M·m / r²</code></pre>
-      <blockquote>从高中物理到天体力学，本质上都是数学。理解了数学，就理解了宇宙运行的底层逻辑。</blockquote>
-      <h2>我想传递给学生的是什么</h2>
-      <p>不只是解题技巧。而是让他们知道：数学不是考试的工具，而是<b>理解这个世界</b>的工具。当你仰望星空的时候，数学让那些光点不再是随机排列，而是一个有规律、有美感、可以用公式描述的宏大系统。</p>
-    `,
-  },
-  {
-    id: 7,
-    title: '武清运河骑行记：一个人的40公里',
-    slug: 'wuqing-canal-cycling',
-    category: 'life',
-    date: '2026-04-22',
-    cover: 'https://picsum.photos/seed/cycling/800/400',
-    excerpt: '周末沿着京杭大运河武清段骑行，从王庆坨出发，一路向北。一个人的旅途，反而能想清楚很多事情。',
-    tags: ['骑行', '武清', '周末'],
-    content: `
-      <p>作为<b>单身</b>青年最大的自由就是——周末想去哪就去哪。上周六天气好，骑上我的自行车就出发了。</p>
-      <h2>路线</h2>
-      <p>从<b>王庆坨中学</b>出发，沿着运河往北，经过大孟庄、河西务，一直到武清城区，往返差不多40公里。运河两岸种满了柳树，这个季节正是绿得最好看的时候。</p>
-      <img src="https://picsum.photos/seed/canal/700/350" alt="京杭大运河">
-      <h2>运河边的数学</h2>
-      <p>骑到一半，我停下来喝水，看着运河里的水闸，突然想到一个流体力学的问题——水通过闸门的流量怎么计算？然后在手机备忘录里算了起来。这可能就是<b>职业病</b>吧，到哪都能联想到数学。😅</p>
-      <blockquote>一个人的旅程，想停就停，想走就走。单身有单身的自在。</blockquote>
-      <h2>天津武清的美</h2>
-      <p>很多人只知道天津的市区——五大道、意式风情区、天津之眼。但武清有自己的味道：运河是千年的大动脉，两岸的农田、村庄、老街，才是天津最朴实的底色。</p>
-      <p>欢迎大家来武清走走。如果你来了，我可以当导游——包一顿正宗的武清早点！</p>
-    `,
-  },
-  {
-    id: 8,
-    title: '为什么数学总是从公理开始？',
-    slug: 'why-axioms-first',
-    category: 'teaching',
-    date: '2026-04-15',
-    cover: 'https://picsum.photos/seed/axiom/800/400',
-    excerpt: '从欧几里得到现代数学，公理化思想是数学最核心的思维方式。谈谈如何让学生理解这一点。',
-    tags: ['教学心得', '数学基础', '逻辑'],
-    content: `
-      <p>有学生问我："孙老师，为什么学数学总要记那么多定义和公理？"这个问题太好了，值得写一篇文章来回答。</p>
-      <h2>欧几里得的遗产</h2>
-      <p>两千多年前，欧几里得写了一本叫《几何原本》的书。他从五条简单的公理出发，推导出了整个几何学大厦。这种思维方式在今天看来依然震撼。</p>
-      <img src="https://picsum.photos/seed/geometry/700/350" alt="几何">
-      <h2>公理化思想的意义</h2>
-      <p>公理就像游戏的规则。玩象棋之前，你得先知道"马走日，象走田"。同理，做数学之前，你得先确认"在什么前提下讨论问题"。</p>
-      <ul>
-        <li><strong>定义</strong>：什么是函数？什么是极限？</li>
-        <li><strong>公理</strong>：两点确定一条直线</li>
-        <li><strong>定理</strong>：由公理推导出的结论</li>
-        <li><strong>证明</strong>：从公理到定理的逻辑路径</li>
-      </ul>
-      <blockquote>公理化思想教会我们的，不只是数学——而是一种严谨的思维方式：在讨论任何事情之前，先问"我们的前提是什么？"</blockquote>
-      <h2>课堂实践</h2>
-      <p>我会在第一节课做一个游戏：让学生在没有规则的情况下一群人踢球。一片混乱之后，我再引入"规则"的概念——这就是公理的意义。体验过混乱，才会珍惜秩序。</p>
-    `,
-  },
-  {
-    id: 9,
-    title: '天津人的幽默：数学相声两门抱',
-    slug: 'tianjin-humor-math',
-    category: 'life',
-    date: '2026-04-08',
-    cover: 'https://picsum.photos/seed/comedy/800/400',
-    excerpt: '作为一个天津人，不会说相声至少也要会听。聊聊天津人的幽默基因和我的数学课堂。',
-    tags: ['天津', '相声', '幽默'],
-    content: `
-      <p>天津有个称号叫"<b>哏都</b>"。作为一个土生土长的天津人，幽默几乎是刻在骨子里的——连上数学课我都忍不住抖包袱。</p>
-      <h2>天津幽默基因</h2>
-      <p>天津人的幽默和别处不一样。它是一种<b>市井的、自嘲的、带着煎饼果子味</b>的幽默。从相声园子到街头巷尾，天津人说话自带捧哏。</p>
-      <img src="https://picsum.photos/seed/tianjinstreet/700/350" alt="天津街头">
-      <h2>数学课堂上的段子</h2>
-      <p>讲极限概念的时候，我会说："有同学问 0.999... 是不是等于 1？这个问题就好比问——你追一个永远比你快一点的人，追到天荒地老，最后其实你们之间没距离了。这叫什么？这叫'咫尺天涯，数学版'。"</p>
-      <p>讲完学生们笑了一阵，但我发现那个问题他们再也没有搞错过。</p>
-      <blockquote>幽默是最好的教学工具。笑了，就记住了。</blockquote>
-      <h2>不只是搞笑</h2>
-      <p>天津人的幽默其实是一种生活态度——<b>再难的日子，也能找到乐子</b>。作为老师，我希望把这种态度传递给学生：数学可能很难，但别怕，笑一笑，换个角度，也许就通了。</p>
-    `,
-  },
-  {
-    id: 10,
-    title: '一个数学老师的单身日常',
-    slug: 'single-math-teacher-life',
-    category: 'life',
-    date: '2026-04-01',
-    cover: 'https://picsum.photos/seed/teacherlife/800/400',
-    excerpt: '30岁、单身、数学老师——这三个标签放在一起，总有讲不完的趣事。',
-    tags: ['单身', '生活', '教师日常'],
-    content: `
-      <p>是的，我是一个<b>数学老师</b>，而且<b>单身</b>。每次过年回家，这个话题都要被亲戚们讨论好几轮。</p>
-      <h2>为什么单身？</h2>
-      <p>首先，不是我选择单身，是缘分还没到。其次，在王庆坨教书的生活其实很充实——每天跟数学题和学生们在一起，时间不知不觉就过去了。</p>
-      <img src="https://picsum.photos/seed/desk/700/350" alt="办公桌">
-      <h2>一个数学老师的日常</h2>
-      <ul>
-        <li><strong>5:30</strong> 起床，泡一杯茶，看半小时数学科普</li>
-        <li><strong>6:30</strong> 骑车去学校，路上想今天要讲的例题</li>
-        <li><strong>7:30-17:00</strong> 上课、备课、批改作业、和学生谈心</li>
-        <li><strong>18:00</strong> 晚饭后在运河边散步</li>
-        <li><strong>20:00</strong> 看书、写博客、偶尔追剧</li>
-        <li><strong>22:30</strong> 睡觉（老师不配有夜生活 😂）</li>
-      </ul>
-      <blockquote>单身最大的好处是自由——想备什么课备什么课，想写什么文写什么文。但说实话，如果有人能一起在运河边散步，也挺好的。</blockquote>
-      <h2>关于未来</h2>
-      <p>我不着急。我相信数学的<b>大数定律</b>——只要样本够大，好事总会发生。在那之前，就好好享受一个人的生活，把每一堂课上好，把每一个学生教好。</p>
-      <p>毕竟，数学已经够浪漫了——π 有无限不循环的小数，就像人生有无限的可能。</p>
-    `,
-  },
-  {
-    id: 11,
-    title: '高中数学解题思维：从"套公式"到"找思路"',
-    slug: 'problem-solving-mindset',
-    category: 'teaching',
-    date: '2026-03-25',
-    cover: 'https://picsum.photos/seed/problems/800/400',
-    excerpt: '很多学生学数学的方法是背公式和刷题。但真正的数学思维，是学会"如何想到"。',
-    tags: ['教学心得', '解题', '学习方法'],
-    content: `
-      <p>教了这么多年数学，发现学生们最大的误区就是——<b>把数学当记忆学科来学</b>。</p>
-      <h2>"套公式"的陷阱</h2>
-      <p>每次考试后的分析课，总有很多学生说："老师，这题我会，就是公式记错了。"但事实是——<b>真正的数学思维不是回忆公式，而是推导出需要的方法</b>。</p>
-      <h2>波利亚的解题四步法</h2>
-      <p>我特别喜欢数学家波利亚的《怎样解题》：</p>
-      <ol>
-        <li><strong>理解题目</strong>：未知数是什么？已知条件是什么？</li>
-        <li><strong>拟定方案</strong>：见过类似的题吗？能转化成已知问题吗？</li>
-        <li><strong>执行方案</strong>：一步一步严格推导</li>
-        <li><strong>回顾反思</strong>：检验结果合理吗？有更优解法吗？</li>
-      </ol>
-      <blockquote>差生看到题就想"这考哪个公式"，好学生看到题就想"这问题本质上是什么"。</blockquote>
-      <h2>课堂训练</h2>
-      <p>我每周会留一道"无标准答案"的开放题。不是那种套公式就能算出来的，而是需要<b>创造性思维</b>的。刚开始学生们很痛苦，但慢慢地，他们发现数学原来也可以"发明"解法，而不只是"记住"解法。</p>
-      <p>看到他们慢慢学会思考，比看到他们考高分更让我高兴。</p>
-    `,
-  },
-  {
-    id: 12,
-    title: '数学之美：分形几何的无限世界',
-    slug: 'fractal-geometry',
-    category: 'math',
-    date: '2026-03-18',
-    cover: 'https://picsum.photos/seed/fractal/800/400',
-    excerpt: '科赫雪花、曼德勃罗集——探索分形几何中无限的细节和自相似的奇迹。',
-    tags: ['数学之美', '分形', '几何'],
-    content: `
-      <p>如果说数学中有哪个领域最能让人直观地感受到"美"，那一定是<b>分形几何</b>。</p>
-      <h2>科赫雪花</h2>
-      <p>从一个等边三角形开始，每条边分成三段，中间段向外凸起形成一个新的小三角形。重复这个过程无限次——你就得到了科赫雪花。</p>
-      <p>神奇的是：<b>它的面积有限，但周长无限</b>。这是一个有界的图形，却有着无穷的边界！</p>
-      <img src="https://picsum.photos/seed/snowflake/700/350" alt="科赫雪花">
-      <h2>曼德勃罗集</h2>
-      <p>1980年，数学家曼德勃罗用计算机画出了一个简单的迭代公式的图形：</p>
-      <pre><code>z₀ = 0
-      zₙ₊₁ = zₙ² + c</code></pre>
-      <p>结果是一个有着无穷细节的图案——你放大任何一部分，都会看到新的结构。它被称为"上帝的指纹"。</p>
-      <blockquote>分形告诉我们：极致的复杂，可以来自极致的简单。只需要一个简单的规则和反复迭代。</blockquote>
-      <h2>分形在自然界</h2>
-      <p>海岸线、雪花、闪电的路径、树木的分枝、人类的血管网络——大自然到处是分形。数学再一次证明了自己是宇宙的语言。</p>
-    `,
-  },
+/* myblog MUJI — js/main.js
+   文章数据在 data/posts.json；双击本地打开（file://）时 fetch 会失败，
+   此时用下面内嵌的 FALLBACK_POSTS 兜底，页面照常显示。 */
+var FALLBACK_POSTS = [{"id": 1, "title": "为什么我喜欢本地直传，不想让文件绕一圈云端", "category": "build", "date": "2026-05-28", "excerpt": "手机里的文件传到电脑，明明就在同一个屋里，却要先上传到很远的服务器再下载回来。我折腾了一个本地直传的小工具，就是为了省掉这一圈。", "tags": ["本地传输", "效率", "自建工具"], "content": "<p>事情很小：手机里存了些照片和文件，想传到电脑上备份。试了几种常见办法，要么要登录账号，要么先上传再下载，明明两台设备就在同一个屋里，文件却要先去很远的地方绕一圈。</p>\n<h2>我想要的其实很简单</h2>\n<p>不注册、不装一堆东西、不压缩画质，手机和电脑连上同一个网络，扫一下或者输一串短码，文件直接从手机到电脑硬盘。就这四件事，多一件我都嫌烦。</p>\n<h2>做完之后的感受</h2>\n<p>自己动手把这个小工具做出来之后，最大的感受不是速度有多快，而是<strong>踏实</strong>：文件走哪条路，我自己清楚；传完就是传完，不用担心它在谁的服务器上还留了一份。</p>\n<blockquote>工具好不好用，不看功能有多少，看它有没有把该省的步骤都省掉。</blockquote>\n<p>后来家里人传文件也开始用它。能被真正用起来，而不是躺在文件夹里吃灰，这大概就是做小工具最开心的事。</p>"}, {"id": 2, "title": "从只会让 AI 写代码，到想把基础补回来", "category": "learn", "date": "2026-05-22", "excerpt": "让 AI 写代码很快，但一出问题就抓瞎。我决定慢下来，从计算机和网络最基础的地方重新学一遍。", "tags": ["编程", "基础", "自学"], "content": "<p>有一段时间，我写代码的方式是：把需求说清楚，让 AI 生成，跑起来，能用就收工。速度确实快，直到某次程序出了一个不大不小的问题，我盯着报错看了半天，连该从哪查都不知道。</p>\n<h2>问题不在工具，在我</h2>\n<p>AI 写得再顺，理解的那部分不能外包。变量为什么这样传、请求为什么会超时、文件为什么读不到——这些问题绕不开基础。工具能替我打字，替不了我判断。</p>\n<h2>我给自己定的笨办法</h2>\n<ul>\n<li>每天留一小段时间，只学基础，不赶进度</li>\n<li>学到一个概念，就动手写个最小的例子验证</li>\n<li>遇到报错先自己查二十分钟，再去问</li>\n</ul>\n<blockquote>学得慢不可怕，可怕的是一直站在别人的理解上盖楼。</blockquote>\n<p>现在进度谈不上快，但再遇到问题时，心里多少有点谱了。这种踏实感，是直接拿到现成代码给不了的。</p>"}, {"id": 3, "title": "把日子过慢一点：我的周末通常这样安排", "category": "life", "date": "2026-05-18", "excerpt": "不赶行程，不打卡。睡到自然醒，做顿简单的饭，出门走走，回来折腾点自己的小项目——这就是我最喜欢的周末。", "tags": ["周末", "生活节奏", "随想"], "content": "<p>以前总觉得周末要安排得满满当当才算没浪费，后来发现，塞太满的周末过完比上班还累。现在我的周末基本没什么计划，只留几件固定想做的事。</p>\n<h2>上午属于睡觉和早饭</h2>\n<p>睡到自然醒，慢慢做一顿简单的早饭，边吃边想今天有没有特别想做的事。没有也行，发会儿呆也是安排。</p>\n<h2>下午出门走走，或者动手做点东西</h2>\n<p>天气好就出门散步，不定目的地，走到哪算哪。天气不好就窝在家里，继续捣鼓那些做到一半的小项目，或者给鱼缸换换水、擦擦缸壁。</p>\n<blockquote>休息不是把时间填满，是把节奏放下来。</blockquote>\n<p>这样的周末看起来什么都没干成，但每次过完，人都像充过电一样。我慢慢接受了：不是每个周末都要有成果，安安静静过完，也很好。</p>"}, {"id": 4, "title": "几十块钱的小车项目，快乐不在贵", "category": "build", "date": "2026-05-12", "excerpt": "一块开发板、一个小舵机、两个电机，拼出一辆能用手机控制的小车。零件都不贵，但焊第一根线时的紧张和跑起来那一刻的开心，很贵。", "tags": ["DIY", "硬件", "动手"], "content": "<p>一直想试试把软件和硬件连起来，于是挑了个最入门的项目：做一辆能遥控的小车。开发板、舵机、电机、轮子、电池，零零散散加起来也就几十块钱。</p>\n<h2>最难的不是写代码，是焊线</h2>\n<p>代码部分有现成的思路可以参考，真正上手才发现，焊线才是考验。手抖、虚焊、线接反，轮子第一次通电时只往一个方向转，我对着接线图查了半天，才发现是两根线接反了。</p>\n<h2>跑起来那一刻</h2>\n<p>手机连上小车自己开的热点，打开控制页面，按下前进——它真的动了。虽然转向有点飘，走线也不直，但那种「我写的东西在现实里动起来了」的感觉，和在屏幕上看到输出完全不一样。</p>\n<blockquote>便宜的零件也能带来很实在的成就感，前提是你真的动手把它做完。</blockquote>\n<p>下一步想给它加个简单的避障。慢慢来，反正快乐不在贵，在折腾的过程里。</p>"}, {"id": 5, "title": "网络这件事，我是从一次次连不上开始懂的", "category": "learn", "date": "2026-05-08", "excerpt": "以前网络出问题只会重启。现在我学会了先分清是设备、局域网还是外面的问题——排障的思路，其实就是学网络最快的路。", "tags": ["网络", "排障", "经验"], "content": "<p>说来惭愧，我对网络的理解，基本都是被「连不上」逼出来的。某个应用突然打不开、某个服务一直转圈，每一次折腾半天修好，都能顺带搞懂一点新东西。</p>\n<h2>先分层，再动手</h2>\n<p>现在遇到问题，我不再上来就改设置，而是先问三句：是只有这台设备不行，还是全家都不行？是只有一个应用不行，还是全都 不行？换个网络环境，还行不行？</p>\n<ul>\n<li>只有一台设备不行，多半是这台设备自己的设置</li>\n<li>只有一个应用不行，多半和它走的线路有关</li>\n<li>换个环境就好了，说明问题不在应用本身</li>\n</ul>\n<h2>一次只改一处</h2>\n<p>这是我吃过亏才学会的：排障时一次只改一个设置，改完就测。一次改三处，就算好了，你也不知道是哪一处起的作用，下次还会再栽一遍。</p>\n<blockquote>排障的本质不是运气，是缩小范围。</blockquote>\n<p>把每次折腾的结论记下来，慢慢就攒出了一套自己的排查顺序。这大概就是「从用网络到懂一点网络」的开始。</p>"}, {"id": 6, "title": "养一缸水，学会等", "category": "life", "date": "2026-04-30", "excerpt": "鱼缸教会我的事：水要慢慢养，藻要慢慢清，很多事急不得。每天看几分钟游来游去，心就静下来了。", "tags": ["鱼缸", "耐心", "日常"], "content": "<p>家里有一口不大的鱼缸，几条小鱼，一些帮着清理残渣的小家伙。养的时间不长，却意外地成了我每天最放松的几分钟。</p>\n<h2>新手最容易犯的错：太勤快</h2>\n<p>刚开始总想动手：今天换点水，明天洗洗过滤，后天觉得藻多了又想彻底清理。后来才明白，鱼缸是个小生态，最怕折腾。水质稳定，比什么都重要。</p>\n<h2>绿藻来了，我没再慌</h2>\n<p>缸壁长绿藻那阵子，我差点把整缸翻掉。查了才知道，适量的藻说明光照和营养有点过剩，减一点光、少喂一点、让小家伙们慢慢啃，比下药和大换水都管用。果然，几周后自己就平衡了。</p>\n<blockquote>有些问题不是解决掉的，是等它自己平衡过来的。</blockquote>\n<p>现在每天喂食的时候看它们一会儿，什么都不想。这口缸没教我什么大道理，只提醒我一件小事：慢，不等于没在变好。</p>"}, {"id": 7, "title": "我的文件整理原则：找得到，比存得多重要", "category": "build", "date": "2026-04-22", "excerpt": "硬盘里存了多少东西不重要，重要的是要用的时候能不能在半分钟内找到。分享我现在用的笨办法：少分层、好命名、定期清。", "tags": ["文件管理", "整理", "效率"], "content": "<p>以前我的文件是这样的：桌面一层、下载文件夹一层、各种「新建文件夹」和「最终版2」。存的时候随手一放，找的时候翻天覆地。</p>\n<h2>现在只守三条规矩</h2>\n<ul>\n<li><strong>层级不超过三层</strong>：再深，找的时候一定会烦</li>\n<li><strong>名字带上日期和主题</strong>：比如「2026-04 学习笔记」，一眼知道是什么</li>\n<li><strong>临时文件单独放</strong>：定期整个清掉，不心疼</li>\n</ul>\n<h2>工具只解决一半问题</h2>\n<p>搜索工具再强，也救不了乱命名。真正让效率变高的，不是换了什么软件，而是存文件那一瞬间多花了三秒钟想一想：以后我会用什么词找它？</p>\n<blockquote>整理的核心不是收纳，是给未来的自己留路标。</blockquote>\n<p>这套办法谈不上高级，但坚持下来之后，我再没出现过「我明明存过，怎么找不到了」的情况。</p>"}, {"id": 8, "title": "学一样东西，我现在只问三个问题", "category": "learn", "date": "2026-04-15", "excerpt": "它解决什么问题？我能不能先做出一个最小版本？卡住了我去哪查？想清楚这三件事，再难的东西都能先上路。", "tags": ["学习方法", "自学", "复盘"], "content": "<p>以前学新东西，我的习惯是先找一套完整教程，从第一页老老实实看到最后。结果常常是看到第三章就搁置了，合上书，什么都没留下。</p>\n<h2>现在先问三个问题</h2>\n<ol>\n<li><strong>它解决什么问题？</strong>不知道用途的概念，背下来也会很快忘</li>\n<li><strong>最小版本是什么样？</strong>先做出一个能跑的最小例子，再往上加</li>\n<li><strong>卡住了去哪查？</strong>提前知道该翻文档还是搜报错，能省很多焦虑</li>\n</ol>\n<h2>学完要留个痕迹</h2>\n<p>每次学完，我会用自己的话把关键点写下来，哪怕只有三行。写不出来的地方，就是没真懂的地方——这个检验方法，比做十道选择题都准。</p>\n<blockquote>自学的分水岭，不在于看了多少，而在于能不能用自己的话讲出来。</blockquote>\n<p>这个博客里的学习笔记，大多就是这样攒下来的。写给别人看是顺便，主要是写给下次卡住的自己。</p>"}, {"id": 9, "title": "少刷一点手机，多留一点空白", "category": "life", "date": "2026-04-08", "excerpt": "有段时间每天盯着屏幕十几个小时，眼睛累，脑子更累。试着给自己留一些不刷手机的时间后，发现无聊原来没那么可怕。", "tags": ["手机", "注意力", "日常"], "content": "<p>有一次无意中看了一眼屏幕使用时间，被那个数字吓了一跳。一天里那么多个小时，不知不觉就滑过去了，滑完却想不起来到底看了些什么。</p>\n<h2>我没有戒手机，只是换了几个习惯</h2>\n<ul>\n<li>吃饭时手机扣着放，不边吃边刷</li>\n<li>睡前最后一小时，把手机放到够不着的地方</li>\n<li>想刷的时候先问自己：我是想看什么，还是只是手闲</li>\n</ul>\n<h2>空白时间里冒出来的东西</h2>\n<p>神奇的是，不刷手机的那些时间并没有想象中难熬。发呆的时候，反而会想起一些搁置很久的点子：想做的小工具、想学的东西、想写下来的事。这个博客的好几篇文章，都是在那种空白里想出来的。</p>\n<blockquote>注意力放在哪，日子就长成什么样。</blockquote>\n<p>我做不到完全自律，偶尔还是会刷过头。但至少现在，我知道那种被推着走的感觉长什么样，也能在发现的时候停下来。</p>"}, {"id": 10, "title": "我给自己做的小工具，都是为了省一步", "category": "build", "date": "2026-04-01", "excerpt": "本地传文件、整理下载文件夹、把常用操作合成一个按钮……这些小工具没一个能拿出去卖，但每一个都真实地省了我的时间。", "tags": ["自建工具", "效率", "动手"], "content": "<p>盘点了一下，我给自己做的小工具都有一个共同点：都小得不像话。没有一个功能超过三项，但每一个都对应着一个我反复遇到的麻烦。</p>\n<h2>判断值不值得做的标准</h2>\n<p>很简单：一件烦心事，如果每周都要手动重复三遍以上，就值得花点时间把它自动化。哪怕工具本身要写半天——因为它会在之后的每一次使用里慢慢把时间赚回来。</p>\n<h2>做小工具的意外收获</h2>\n<p>工具本身省的时间其实有限，更大的收获在过程里：为了做本地传文件的工具，我搞懂了局域网和端口；为了自动整理文件，我把脚本的基础补上了。</p>\n<blockquote>需求是最好的老师，自己给自己布置的作业，做起来最有劲。</blockquote>\n<p>所以我一直觉得，学编程最好的练习不是刷题，而是盯着自己的生活看：还有哪一步，是在白白重复？</p>"}, {"id": 11, "title": "把博客当成给自己的备忘录", "category": "learn", "date": "2026-03-25", "excerpt": "这个小站没什么流量，我也不太在意。它最大的用处，是在我下次遇到同样问题的时候，能搜到自己写过的答案。", "tags": ["博客", "写作", "复盘"], "content": "<p>说实话，这个博客写了这么久，看的人一直不多。但我还是在写，因为它对我最实际的用处，从来不是被多少人看到。</p>\n<h2>写下来，才发现自己没真懂</h2>\n<p>很多东西当时觉得「差不多明白了」，一动笔就卡住：这一步为什么这样？那个结论的前提是什么？写作是最诚实的检验，它不接受含糊。</p>\n<h2>未来的自己是第一读者</h2>\n<p>排障的步骤、踩过的坑、试错的结论，我都尽量写清楚背景再存下来。几个月后再遇到同样的问题，翻出自己写的记录，三分钟解决——这种时刻，写博客的回报就到账了。</p>\n<blockquote>记录不是为了纪念，是为了下次不用从头再来。</blockquote>\n<p>当然，如果偶尔有人路过，看完觉得有点用，那就算是额外的惊喜了。</p>"}, {"id": 12, "title": "写在重新开始之前：这个小站想记些什么", "category": "life", "date": "2026-03-18", "excerpt": "重新整理这个小站的时候想了想，它到底要记什么。答案很朴素：记我做过的东西、学到的东西，和普通日子里的小事。", "tags": ["重新开始", "随想", "写作"], "content": "<p>这是这个小站的第一篇文章。动手写之前，我先问了自己一个问题：这里到底要记些什么？</p>\n<h2>三类东西</h2>\n<ul>\n<li><strong>折腾记录</strong>：做过的、改过的、踩过坑的，记过程也记结论</li>\n<li><strong>学习笔记</strong>：把学到的东西用自己的话重说一遍</li>\n<li><strong>日常随想</strong>：普通日子里的小观察，不必有什么大道理</li>\n</ul>\n<h2>不给自己定 KPI</h2>\n<p>不追求日更，不追求篇篇都有用。想写就写，写完就放着。这个小站的节奏，就跟我过日子一样：慢一点，但别停。</p>\n<blockquote>开始不需要理由，先写下第一篇，后面的自然会来。</blockquote>\n<p>就从这里开始吧。</p>"}];
+var CAT_LABELS = { build: "折腾记录", learn: "学习笔记", life: "日常随想" };
+var PHRASES = [
+  "一个喜欢动手折腾的人，慢慢学，慢慢记。",
+  "不追热点，只记对自己有用的东西。",
+  "能本地解决的，就不绕远路。",
+  "基础不牢的时候，就回去补。",
+  "日子不用很满，留一点空白。",
+  "写下来，是为了下次不用重新想。"
 ];
 
-const categoryLabels = { teaching: '教学心得', math: '数学之美', life: '津门生活' };
-
-let blogPosts = [...fallbackPosts];
-
-// ============================
-// 🌐 API 加载
-// ============================
-
-async function loadPostsFromAPI() {
-  if (!USE_API) return false;
-  try {
-    const res = await fetch(`${API_BASE}/api/posts`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    if (json.success && Array.isArray(json.data)) {
-      blogPosts = json.data;
-      return true;
-    }
-    return false;
-  } catch {
-    console.info('API 不可用，使用本地数据');
-    return false;
-  }
+function plainText(html){
+  var d = document.createElement("div"); d.innerHTML = html; return d.textContent || "";
+}
+function readMinutes(post){
+  var n = plainText(post.content).replace(/\s/g,"").length;
+  return Math.max(1, Math.ceil(n / 350));
+}
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
-// ============================
-// ⌨ 打字机效果
-// ============================
 
-const typewriterEl = document.getElementById('typewriter');
-const phrases = [
-  '一名在天津武清教书的数学老师。',
-  '在公式与数字中，寻找生活的诗意。',
-  '每个学生都是一道独特的方程，值得用心去解。',
-  '数学不止是解题，更是理解世界的方式。',
-  '王庆坨中学 — 这里有一群最可爱的学生。',
-  'π = 3.14159... 不循环，就像人生，充满无限可能。',
-];
-let phraseIdx = 0;
-let charIdx = 0;
-let isDeleting = false;
+function initWithPosts(posts) {
+  var POSTS = posts;
+POSTS.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
 
-function typeLoop() {
-  const current = phrases[phraseIdx];
-  if (isDeleting) {
-    charIdx--;
-  } else {
-    charIdx++;
-  }
-
-  typewriterEl.textContent = current.substring(0, charIdx);
-
-  let speed = isDeleting ? 30 : 70;
-
-  if (!isDeleting && charIdx === current.length) {
-    speed = 2500;
-    isDeleting = true;
-  } else if (isDeleting && charIdx === 0) {
-    isDeleting = false;
-    phraseIdx = (phraseIdx + 1) % phrases.length;
-    speed = 500;
-  }
-
-  setTimeout(typeLoop, speed);
+function plainText(html){
+  var d = document.createElement("div"); d.innerHTML = html; return d.textContent || "";
+}
+function readMinutes(post){
+  var n = plainText(post.content).replace(/\s/g,"").length;
+  return Math.max(1, Math.ceil(n / 350));
+}
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
-typeLoop();
+/* date line */
+(function(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  document.getElementById("todayLine").textContent = d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate());
+  document.getElementById("year").textContent = d.getFullYear();
+})();
 
-// ============================
-// 🌗 主题切换
-// ============================
-
-const themeToggle = document.getElementById('themeToggle');
-const storedTheme = localStorage.getItem('theme');
-if (storedTheme) {
-  document.documentElement.setAttribute('data-theme', storedTheme);
-  themeToggle.textContent = storedTheme === 'light' ? '☀️' : '🌙';
-}
-
-themeToggle.addEventListener('click', () => {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'light' ? '' : 'light';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next || 'dark');
-  themeToggle.textContent = next === 'light' ? '☀️' : '🌙';
-});
-
-// ============================
-// 📱 移动端菜单
-// ============================
-
-const navToggle = document.getElementById('navToggle');
-const nav = document.getElementById('nav');
-navToggle.addEventListener('click', () => nav.classList.toggle('open'));
-document.addEventListener('click', (e) => {
-  if (!nav.contains(e.target) && e.target !== navToggle) nav.classList.remove('open');
-});
-
-// ============================
-// 👀 滚动观察器 — 卡片入场动画
-// ============================
-
-let currentFilter = 'all';
-
-function renderCards(filtered) {
-  const postGrid = document.getElementById('postGrid');
-
-  if (filtered.length === 0) {
-    postGrid.innerHTML =
-      '<p style="color:var(--text-muted);text-align:center;padding:var(--space-3xl);">没有找到匹配的文章 ✦</p>';
-    return;
+/* typewriter */
+(function(){
+  var el = document.getElementById("typewriter");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = PHRASES[0]; return; }
+  var pi=0, ci=0, del=false;
+  function loop(){
+    var cur = PHRASES[pi];
+    ci += del ? -1 : 1;
+    el.textContent = cur.substring(0, ci);
+    var wait = del ? 30 : 75;
+    if (!del && ci === cur.length){ wait = 2400; del = true; }
+    else if (del && ci === 0){ del = false; pi = (pi+1)%PHRASES.length; wait = 450; }
+    setTimeout(loop, wait);
   }
+  loop();
+})();
 
-  postGrid.innerHTML = filtered
-    .map(
-      (post, i) => `
-    <article class="post-card reveal" data-id="${post.id}" style="transition-delay:${i * 0.06}s">
-      <div class="post-card-cover" style="background-image:url('${post.cover}')"></div>
-      <div class="post-card-body">
-        <div class="post-card-meta">
-          <span class="post-card-category">${categoryLabels[post.category] || post.category}</span>
-          <span class="post-card-date">${post.date}</span>
-        </div>
-        <h3 class="post-card-title">
-          <a href="#" data-id="${post.id}">${post.title}</a>
-        </h3>
-        <p class="post-card-excerpt">${post.excerpt}</p>
-        <div class="post-card-tags">
-          ${post.tags.map((t) => `<span class="tag" data-tag="${t}">#${t}</span>`).join('')}
-        </div>
-      </div>
-    </article>
-  `
-    )
-    .join('');
+/* featured hang tag */
+var featured = POSTS[0];
+(function(){
+  var el = document.getElementById("featuredTag");
+  el.innerHTML =
+    '<div class="hangtag-main">' +
+      '<div class="hangtag-date">' + esc(featured.date.replace(/-/g,".")) + '</div>' +
+      '<h3 class="hangtag-title">' + esc(featured.title) + '</h3>' +
+      '<p class="hangtag-excerpt">' + esc(featured.excerpt) + '</p>' +
+      '<div class="hangtag-tags">' + featured.tags.map(function(t){return "#"+esc(t);}).join("　") + '</div>' +
+    '</div>' +
+    '<div class="hangtag-stub"><div><div class="stub-label">阅读约</div>' +
+    '<span class="price-num">' + readMinutes(featured) + '</span><span class="price-unit">分钟</span></div></div>';
+  el.addEventListener("click", function(){ openPost(featured.id); });
+  el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPost(featured.id); } });
+})();
 
-  observeCards();
-}
-
-const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -30px 0px' };
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
+/* dimension ticks : one per post, height from text length */
+(function(){
+  var box = document.getElementById("dimTicks");
+  var lens = POSTS.map(function(p){ return plainText(p.content).length; });
+  var max = Math.max.apply(null, lens), min = Math.min.apply(null, lens);
+  var html = "";
+  POSTS.slice().reverse().forEach(function(p, i){
+    var L = lens[POSTS.length-1-i];
+    var h = 14 + Math.round(28 * (L-min) / Math.max(1,(max-min)));
+    html += '<span class="dim-tick" style="height:'+h+'px;animation-delay:'+(i*45)+'ms"></span>';
   });
-}, observerOptions);
+  box.innerHTML = html;
+})();
 
-function observeCards() {
-  document.querySelectorAll('.post-card.reveal').forEach((card) => observer.observe(card));
+/* barcode bars */
+function drawBarcode(id, seed){
+  var el = document.getElementById(id); if(!el) return;
+  var widths = [2,1,3,1,1,2,1,4,1,1,2,3,1,2,1,1,3,2,1,1,2,1,4,1,2,1,1,3,1,2];
+  var html = "", x = seed;
+  for (var i=0;i<widths.length;i++){
+    x = (x*7+3) % 5;
+    html += '<i style="width:'+widths[i]+'px;margin-right:'+(1+x%3)+'px"></i>';
+  }
+  el.innerHTML = html;
+}
+drawBarcode("barcode1", 3);
+drawBarcode("barcode2", 8);
+
+/* kraft fibers */
+(function(){
+  var box = document.getElementById("kraftFibers");
+  var html = "";
+  for (var i=0;i<26;i++){
+    var dark = i < 19;
+    var w = 6 + (i*7)%10, top = (i*37)%96, left = (i*53)%97, rot = (i*29)%50-25;
+    html += '<span class="fiber" style="width:'+w+'px;top:'+top+'%;left:'+left+'%;transform:rotate('+rot+'deg);background:'+(dark?'rgba(58,57,54,0.10)':'rgba(255,255,255,0.05)')+'"></span>';
+  }
+  box.innerHTML = html;
+})();
+
+/* ---------- list rendering / filter / search ---------- */
+var state = { cat: "all", tag: null, q: "" };
+
+function filteredPosts(){
+  return POSTS.filter(function(p){
+    if (state.cat !== "all" && p.category !== state.cat) return false;
+    if (state.tag && p.tags.indexOf(state.tag) === -1) return false;
+    if (state.q){
+      var q = state.q.toLowerCase();
+      var hay = (p.title + " " + p.excerpt + " " + p.tags.join(" ") + " " + plainText(p.content)).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
 }
 
-function renderPosts(filter = 'all', query = '') {
-  let filtered = blogPosts;
-  if (filter !== 'all') filtered = filtered.filter((p) => p.category === filter);
-  if (query) {
-    const q = query.toLowerCase();
-    filtered = filtered.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.excerpt.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q))
-    );
+function renderTable(){
+  var list = filteredPosts();
+  var box = document.getElementById("postTable");
+  document.getElementById("resultCount").textContent = "共 " + list.length + " 篇";
+  if (!list.length){
+    box.innerHTML = '<p class="empty-note">没有找到符合条件的文章。换个关键词，或清除筛选再看看。</p>';
+    return;
   }
-  currentFilter = filter;
-  renderCards(filtered);
+  box.innerHTML = list.map(function(p, idx){
+    var no = POSTS.indexOf(p) + 1;
+    var tags = p.tags.map(function(t){
+      return '<button type="button" class="tag-btn" data-tag="'+esc(t)+'">#'+esc(t)+'</button>';
+    }).join("");
+    return '<div class="post-row" style="animation-delay:'+(idx*55)+'ms" data-id="'+p.id+'" role="button" tabindex="0">' +
+      '<span class="post-no">'+(no<10?"0":"")+no+'</span>' +
+      '<span><span class="post-title">'+esc(p.title)+'</span>' +
+      '<span class="post-excerpt">'+esc(p.excerpt)+'</span>' +
+      '<span class="post-tags">'+tags+'</span></span>' +
+      '<span class="post-side"><span class="post-date">'+esc(p.date.replace(/-/g,"."))+'</span>' +
+      '<span class="post-cat">'+esc(CAT_LABELS[p.category]||p.category)+'</span></span></div>';
+  }).join("");
 }
+document.getElementById("postTable").addEventListener("click", function(e){
+  var tagBtn = e.target.closest(".tag-btn");
+  if (tagBtn){ e.stopPropagation(); setTag(tagBtn.getAttribute("data-tag")); return; }
+  var row = e.target.closest(".post-row");
+  if (row) openPost(parseInt(row.getAttribute("data-id"),10));
+});
+document.getElementById("postTable").addEventListener("keydown", function(e){
+  if (e.key !== "Enter") return;
+  var row = e.target.closest(".post-row");
+  if (row && !e.target.closest(".tag-btn")) openPost(parseInt(row.getAttribute("data-id"),10));
+});
 
-// 事件委托
-const postGrid = document.getElementById('postGrid');
-postGrid.addEventListener('click', (e) => {
-  const titleLink = e.target.closest('.post-card-title a');
-  if (titleLink) {
-    e.preventDefault();
-    openPostDetail(parseInt(titleLink.dataset.id));
+function setCat(cat){
+  state.cat = cat;
+  var btns = document.querySelectorAll("#filterRow .filter-btn");
+  for (var i=0;i<btns.length;i++){
+    btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-cat")===cat ? "true" : "false");
+  }
+  renderTable();
+}
+document.getElementById("filterRow").addEventListener("click", function(e){
+  var b = e.target.closest(".filter-btn"); if(b) setCat(b.getAttribute("data-cat"));
+});
+document.getElementById("catTable").addEventListener("click", function(e){
+  var b = e.target.closest(".mini-row"); if(!b) return;
+  setCat(b.getAttribute("data-cat"));
+  document.getElementById("filterRow").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+function setTag(tag){
+  state.tag = tag;
+  var line = document.getElementById("activeTagLine");
+  if (tag){
+    document.getElementById("activeTagName").textContent = "#" + tag;
+    line.classList.add("show");
+  } else line.classList.remove("show");
+  renderTable();
+}
+document.getElementById("clearTagBtn").addEventListener("click", function(){ setTag(null); });
+
+var searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("input", function(){ state.q = searchInput.value.trim(); renderTable(); });
+document.addEventListener("keydown", function(e){
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); searchInput.focus(); searchInput.scrollIntoView({behavior:"smooth",block:"center"}); }
+  if (e.key === "Escape") closePost();
+});
+
+/* tag cloud */
+(function(){
+  var counts = {};
+  POSTS.forEach(function(p){ p.tags.forEach(function(t){ counts[t]=(counts[t]||0)+1; }); });
+  var tags = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a] || a.localeCompare(b,"zh"); });
+  document.getElementById("tagCloud").innerHTML = tags.map(function(t){
+    return '<button type="button" class="tag-btn" data-tag="'+esc(t)+'">#'+esc(t)+' ('+counts[t]+')</button>';
+  }).join("");
+  document.getElementById("tagCloud").addEventListener("click", function(e){
+    var b = e.target.closest(".tag-btn"); if(!b) return;
+    setTag(b.getAttribute("data-tag"));
+    document.getElementById("filterRow").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+})();
+
+/* ---------- article view ---------- */
+var currentId = null;
+function openPost(id){
+  var idx = -1;
+  for (var i=0;i<POSTS.length;i++) if (POSTS[i].id===id) idx=i;
+  if (idx<0) return;
+  var p = POSTS[idx]; currentId = id;
+  document.getElementById("artTitle").textContent = p.title;
+  document.getElementById("artCat").textContent = CAT_LABELS[p.category] || p.category;
+  document.getElementById("artDate").textContent = p.date.replace(/-/g,".");
+  document.getElementById("artTags").innerHTML = p.tags.map(function(t){
+    return '<button type="button" class="tag-btn" data-tag="'+esc(t)+'">#'+esc(t)+'</button>';
+  }).join("");
+  document.getElementById("artBody").innerHTML = p.content;
+  document.getElementById("artMinutes").textContent = readMinutes(p);
+  var prev = POSTS[idx-1], next = POSTS[idx+1];
+  var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+  prevBtn.disabled = !prev; nextBtn.disabled = !next;
+  document.getElementById("prevTitle").textContent = prev ? prev.title : "没有了";
+  document.getElementById("nextTitle").textContent = next ? next.title : "没有了";
+  prevBtn.onclick = prev ? function(){ openPost(prev.id); } : null;
+  nextBtn.onclick = next ? function(){ openPost(next.id); } : null;
+  var v = document.getElementById("articleView");
+  v.classList.add("open"); v.scrollTop = 0;
+  var barEl = document.getElementById("readProgressBar"); if (barEl) barEl.style.width = "0%";
+  document.body.style.overflow = "hidden";
+}
+function closePost(){
+  var v = document.getElementById("articleView");
+  if (!v.classList.contains("open")) return;
+  v.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("backBtn").addEventListener("click", closePost);
+document.getElementById("artTags").addEventListener("click", function(e){
+  var b = e.target.closest(".tag-btn"); if(!b) return;
+  closePost(); setTag(b.getAttribute("data-tag"));
+  document.getElementById("filterRow").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+renderTable();
+
+/* ---------- scroll reveal : quiet fade-up on enter ---------- */
+(function(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets = [];
+  function add(sel, delayCls){
+    var nodes = document.querySelectorAll(sel);
+    for (var i=0;i<nodes.length;i++){ nodes[i].classList.add("reveal"); if(delayCls) nodes[i].classList.add(delayCls); targets.push(nodes[i]); }
+  }
+  add(".sec-head");
+  add(".dimension");
+  add("#about");
+  add(".horizon");
+  if (reduce || !("IntersectionObserver" in window)){
+    targets.forEach(function(el){ el.classList.add("is-visible"); });
+    var hz = document.querySelector(".horizon"); if(hz) hz.classList.add("is-visible");
     return;
   }
-  const tagEl = e.target.closest('.tag');
-  if (tagEl) {
-    e.preventDefault();
-    filterByTag(tagEl.dataset.tag);
-    return;
-  }
-  const card = e.target.closest('.post-card');
-  if (card && !titleLink && !tagEl) {
-    openPostDetail(parseInt(card.dataset.id));
-  }
-});
-
-// ============================
-// 🖱 3D 卡片倾斜
-// ============================
-
-postGrid.addEventListener('mousemove', (e) => {
-  const card = e.target.closest('.post-card');
-  if (!card) return;
-
-  const rect = card.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  const centerX = rect.width / 2;
-  const centerY = rect.height / 2;
-
-  const rotateX = ((y - centerY) / centerY) * -6;
-  const rotateY = ((x - centerX) / centerX) * 6;
-
-  card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
-});
-
-postGrid.addEventListener('mouseleave', (e) => {
-  const card = e.target.closest('.post-card');
-  if (card) {
-    card.style.transform = '';
-  }
-});
-
-// ============================
-// 📖 文章详情
-// ============================
-
-function openPostDetail(id) {
-  const post = blogPosts.find((p) => p.id === id);
-  if (!post) return;
-
-  let overlay = document.getElementById('postDetailOverlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'postDetailOverlay';
-    overlay.className = 'post-detail-overlay';
-    overlay.innerHTML = `
-      <div class="post-detail">
-        <button class="post-detail-back">← 返回文章列表</button>
-        <div class="post-detail-cover"></div>
-        <div class="post-detail-header">
-          <h1 class="post-detail-title"></h1>
-          <div class="post-detail-meta">
-            <span class="post-card-category post-detail-category"></span>
-            <span class="post-detail-date"></span>
-          </div>
-        </div>
-        <div class="post-detail-body"></div>
-        <div class="post-card-tags post-detail-tags" style="margin-top:var(--space-2xl);"></div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-
-    overlay.querySelector('.post-detail-back').addEventListener('click', closePostDetail);
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closePostDetail();
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add("is-visible"); io.unobserve(en.target); }
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closePostDetail();
-    });
-    overlay.querySelector('.post-detail-tags').addEventListener('click', (e) => {
-      const tagEl = e.target.closest('.tag');
-      if (tagEl) {
-        closePostDetail();
-        filterByTag(tagEl.dataset.tag);
+  }, { threshold: 0.01, rootMargin: "0px 0px 320px 0px" });
+  targets.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- article reading progress ---------- */
+(function(){
+  var view = document.getElementById("articleView");
+  var bar = document.getElementById("readProgressBar");
+  if (!view || !bar) return;
+  view.addEventListener("scroll", function(){
+    var max = view.scrollHeight - view.clientHeight;
+    var pct = max > 0 ? Math.min(100, Math.max(0, view.scrollTop / max * 100)) : 0;
+    bar.style.width = pct + "%";
+  }, { passive: true });
+})();
+
+/* subtle parallax on kraft fibers — moves 6px max, paper stays calm */
+(function(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var kraft = document.getElementById("about");
+  var fibers = document.getElementById("kraftFibers");
+  if (!kraft || !fibers) return;
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      var r = kraft.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0){
+        var p = (window.innerHeight - r.top) / (window.innerHeight + r.height);
+        fibers.style.transform = "translateY(" + ((p - 0.5) * 8).toFixed(1) + "px)";
       }
+      ticking = false;
     });
-  }
+  }, { passive: true });
+})();
 
-  overlay.querySelector('.post-detail-cover').style.backgroundImage = `url('${post.cover}')`;
-  overlay.querySelector('.post-detail-title').textContent = post.title;
-  overlay.querySelector('.post-detail-category').textContent =
-    categoryLabels[post.category] || post.category;
-  overlay.querySelector('.post-detail-date').textContent = post.date;
-  overlay.querySelector('.post-detail-body').innerHTML = post.content;
-  overlay.querySelector('.post-detail-tags').innerHTML = post.tags
-    .map((t) => `<span class="tag" data-tag="${t}">#${t}</span>`)
-    .join('');
-
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  overlay.scrollTo(0, 0);
 }
 
-function closePostDetail() {
-  const overlay = document.getElementById('postDetailOverlay');
-  if (overlay) {
-    overlay.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-}
-
-function filterByTag(tag) {
-  const filtered = blogPosts.filter((p) => p.tags.includes(tag));
-  renderCards(filtered);
-  document.getElementById('posts').scrollIntoView({ behavior: 'smooth' });
-}
-
-// ============================
-// 🏷 标签云
-// ============================
-
-function renderTagCloud() {
-  const tagCloud = document.getElementById('tagCloud');
-  const tagCount = {};
-  blogPosts.forEach((p) => p.tags.forEach((t) => (tagCount[t] = (tagCount[t] || 0) + 1)));
-  const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]);
-
-  tagCloud.innerHTML = tags
-    .map(
-      ([tag, count]) =>
-        `<span class="tag" data-tag="${tag}" style="cursor:pointer;">#${tag} (${count})</span>`
-    )
-    .join('');
-
-  tagCloud.addEventListener('click', (e) => {
-    const tagEl = e.target.closest('.tag');
-    if (tagEl) filterByTag(tagEl.dataset.tag);
-  });
-}
-
-// ============================
-// 📊 数字滚动动画
-// ============================
-
-function animateStats() {
-  document.querySelectorAll('.stat-num').forEach((el) => {
-    const target = parseInt(el.dataset.count);
-    const duration = 1800;
-    const start = performance.now();
-
-    function update(now) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      el.textContent = Math.floor(eased * target);
-      if (progress < 1) requestAnimationFrame(update);
-      else el.textContent = target;
-    }
-
-    requestAnimationFrame(update);
-  });
-}
-
-// ============================
-// 🔍 搜索
-// ============================
-
-const searchToggle = document.getElementById('searchToggle');
-const searchOverlay = document.getElementById('searchOverlay');
-const searchClose = document.getElementById('searchClose');
-const searchInput = document.getElementById('searchInput');
-const searchResults = document.getElementById('searchResults');
-
-searchToggle.addEventListener('click', () => {
-  searchOverlay.classList.add('open');
-  searchInput.focus();
-});
-
-searchClose.addEventListener('click', () => {
-  searchOverlay.classList.remove('open');
-  searchInput.value = '';
-  searchResults.innerHTML = '';
-});
-
-searchOverlay.addEventListener('click', (e) => {
-  if (e.target === searchOverlay) {
-    searchOverlay.classList.remove('open');
-    searchInput.value = '';
-    searchResults.innerHTML = '';
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && searchOverlay.classList.contains('open')) {
-    searchOverlay.classList.remove('open');
-    searchInput.value = '';
-    searchResults.innerHTML = '';
-  }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-    e.preventDefault();
-    searchOverlay.classList.add('open');
-    searchInput.focus();
-  }
-});
-
-searchInput.addEventListener('input', () => {
-  const query = searchInput.value.trim();
-  if (!query) { searchResults.innerHTML = ''; return; }
-  const q = query.toLowerCase();
-  const results = blogPosts.filter(
-    (p) =>
-      p.title.toLowerCase().includes(q) ||
-      p.excerpt.toLowerCase().includes(q) ||
-      p.tags.some((t) => t.toLowerCase().includes(q))
-  );
-  if (results.length === 0) {
-    searchResults.innerHTML =
-      '<p style="color:var(--text-muted);text-align:center;">未找到相关文章 ✦</p>';
-    return;
-  }
-  searchResults.innerHTML = results
-    .map(
-      (post) => `
-    <article class="post-card" data-id="${post.id}" style="transform:none;">
-      <div class="post-card-body">
-        <div class="post-card-meta">
-          <span class="post-card-category">${categoryLabels[post.category] || post.category}</span>
-          <span class="post-card-date">${post.date}</span>
-        </div>
-        <h3 class="post-card-title"><a href="#" data-id="${post.id}">${post.title}</a></h3>
-        <p class="post-card-excerpt">${post.excerpt}</p>
-      </div>
-    </article>
-  `
-    )
-    .join('');
-});
-
-searchResults.addEventListener('click', (e) => {
-  const link = e.target.closest('a[data-id]');
-  if (link) {
-    e.preventDefault();
-    const id = parseInt(link.dataset.id);
-    searchOverlay.classList.remove('open');
-    searchInput.value = '';
-    searchResults.innerHTML = '';
-    openPostDetail(id);
-  }
-});
-
-// ============================
-// 📂 分类筛选
-// ============================
-
-document.querySelector('.category-list').addEventListener('click', (e) => {
-  e.preventDefault();
-  const link = e.target.closest('a[data-category]');
-  if (!link) return;
-  document.querySelectorAll('.category-list a').forEach((a) => a.classList.remove('active'));
-  link.classList.add('active');
-  renderPosts(link.dataset.category);
-  document.getElementById('posts').scrollIntoView({ behavior: 'smooth' });
-});
-
-// ============================
-// 🚀 初始化
-// ============================
-
-async function init() {
-  document.getElementById('year').textContent = new Date().getFullYear();
-
-  const fromAPI = await loadPostsFromAPI();
-  if (fromAPI) {
-    console.info(`已从 API 加载 ${blogPosts.length} 篇文章`);
-  }
-
-  renderPosts();
-  renderTagCloud();
-
-  setTimeout(animateStats, 600);
-
-  // 平滑滚动导航高亮
-  const sections = document.querySelectorAll('section, #posts');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach((sec) => {
-      const top = sec.offsetTop - 100;
-      if (window.scrollY >= top) current = sec.getAttribute('id');
-    });
-    document.querySelectorAll('.nav-link').forEach((link) => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${current}`) link.classList.add('active');
-    });
-    if (!current) document.querySelector('.nav-link[href="#"]').classList.add('active');
-  });
-}
-
-init();
+fetch('data/posts.json')
+  .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+  .then(function (data) {
+    if (Array.isArray(data) && data.length) initWithPosts(data);
+    else initWithPosts(FALLBACK_POSTS);
+  })
+  .catch(function () { initWithPosts(FALLBACK_POSTS); });
