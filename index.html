@@ -1,133 +1,500 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="home">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
-<title>一个人的小站 · 折腾与日常</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanso — ChatGPT Plus / Pro 代充，充到你的账号</title>
+  <meta name="description" content="Kanso 提供 ChatGPT Plus / Pro 订阅代充：支付宝或 USDT 付款，下单不用注册，会员开通在你自己的账号上，最快 1 分钟到账，30 天质保。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kanso — ChatGPT Plus / Pro 代充，充到你的账号">
+  <meta property="og:description" content="支付宝或 USDT 付款，下单不用注册，会员开在你自己的账号上。">
+  <!-- 上线后换成带域名的完整地址 -->
+  <meta property="og:image" content="assets/og-logo.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <a class="skip" href="#main">跳到正文</a>
 
-<div class="wrap" id="listView">
-  <div class="topbar">
-    <span class="stamp">随记</span>
-    <span class="topdate" id="todayLine"></span>
-  </div>
+  <!-- 页面用到的图标 -->
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19.5 4.5c.7 5.6-1.4 10-6 11.8-2.9 1.1-5.9.3-7.3-1.9C4.6 12.2 5.4 9.3 8 7.3c3-2.4 7.2-3.3 11.5-2.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 19.5c2.4-4.9 5.6-8.3 10-10.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19.5 7v5.2c0 4.4-3.4 7.4-7.5 8.8-4.1-1.4-7.5-4.4-7.5-8.8V7L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.3 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5 14.2 9l6.5 2.2-6.5 2.3L12 20l-2.2-6.5-6.5-2.3L9.8 9 12 2.5Z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 3h7v7H3zM4 4h5v5H4zM5 5h3v3H5zM14 3h7v7h-7zM15 4h5v5h-5zM16 5h3v3h-3zM3 14h7v7H3zM4 15h5v5H4zM5 16h3v3H5zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2zM11 4h1v2h-1zM11 8h1v2h-1zM4 11h2v1H4zM8 11h2v1H8zM14 11h2v1h-2zM19 11h1v1h-1zM11 14h1v2h-1zM11 19h1v1h-1z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5M12 16.2v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.8v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </svg>
 
-  <header class="masthead">
-    <h1 class="blog-title">一个人的小站</h1>
-    <p class="blog-sub">记折腾，记学习，也记普通的日子。</p>
-    <p class="type-line"><span id="typewriter"></span><span class="type-caret" aria-hidden="true"></span></p>
-    <div class="attr-grid">
-      <div class="attr-row"><span class="attr-name">在学</span><span class="attr-val">计算机与网络基础</span></div>
-      <div class="attr-row"><span class="attr-name">在做</span><span class="attr-val">给自己做小工具</span></div>
-      <div class="attr-row"><span class="attr-name">关键词</span><span class="attr-val">动手 · 自学 · 日常</span></div>
-      <div class="attr-row"><span class="attr-name">节奏</span><span class="attr-val">想清楚再写，不赶进度</span></div>
+  <!-- 导航 -->
+  <header class="nav" id="siteNav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Kanso 首页">
+        <img class="brand-logo" src="assets/logo-64.png" width="30" height="30" alt="">
+        <span>Kanso</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#benefits">服务理念</a></li>
+        <li><a href="#workflow">开通流程</a></li>
+        <li><a href="#pricing">套餐</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-utility" href="order.html">订单查询</a>
+        <a class="button button-sm nav-cta" href="#pricing">立即充值</a>
+        <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="移动端导航">
+      <ul>
+        <li><a href="#benefits">服务理念</a></li>
+        <li><a href="#workflow">开通流程</a></li>
+        <li><a href="#pricing">套餐</a></li>
+        <li><a href="#faq">常见问题</a></li>
+        <li><a href="order.html">订单查询</a></li>
+        <li><a href="#pricing">立即充值</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <div class="search-block">
-    <label class="search-label" for="searchInput">搜索文章</label>
-    <input class="search-input" id="searchInput" type="search" placeholder="输入标题、摘要或标签" autocomplete="off" />
-    <p class="active-tag-line" id="activeTagLine">正在看标签 <span id="activeTagName"></span> 的文章 <button type="button" id="clearTagBtn">清除</button></p>
-  </div>
+  <!-- 右侧章节导航 -->
+  <nav class="section-rail" id="sectionRail" aria-label="页面章节">
+    <a href="#hero"><span>开篇</span></a>
+    <a href="#benefits"><span>理念</span></a>
+    <a href="#workflow"><span>流程</span></a>
+    <a href="#pricing"><span>套餐</span></a>
+    <a href="#usage"><span>怎么选</span></a>
+    <a href="#voices"><span>评价</span></a>
+    <a href="#faq"><span>问答</span></a>
+  </nav>
 
-  <div class="sec-head"><span class="sec-sq"></span><h2 class="sec-title">最新一篇</h2></div>
-  <article class="hangtag" id="featuredTag" tabindex="0" role="button" aria-label="阅读最新文章"></article>
+  <main id="main">
 
-  <div class="dimension" aria-hidden="true">
-    <div class="dim-labels"><span>2026.03.18</span><span>2026.05.28</span></div>
-    <div class="dim-line"></div>
-    <div class="dim-center">2026.03.18 → 2026.05.28 · 共 12 篇</div>
-    <div class="dim-ticks" id="dimTicks"></div>
-  </div>
-
-  <div class="sec-head"><span class="sec-sq"></span><h2 class="sec-title">全部文章</h2></div>
-  <div class="filter-row" id="filterRow" role="group" aria-label="按分类筛选">
-    <button type="button" class="filter-btn" data-cat="all" aria-pressed="true">全部</button>
-    <button type="button" class="filter-btn" data-cat="build" aria-pressed="false">折腾记录</button>
-    <button type="button" class="filter-btn" data-cat="learn" aria-pressed="false">学习笔记</button>
-    <button type="button" class="filter-btn" data-cat="life" aria-pressed="false">日常随想</button>
-  </div>
-  <p class="result-count" id="resultCount"></p>
-
-  <div class="table-head" aria-hidden="true"><span>No.</span><span>题目</span><span class="r">日期</span></div>
-  <div id="postTable"></div>
-
-  <div class="sec-head"><span class="sec-sq"></span><h2 class="sec-title">关于我</h2></div>
-  <section class="kraft" id="about">
-    <div class="kraft-fibers" id="kraftFibers"></div>
-    <div class="kraft-inner">
-      <h3 class="kraft-name">关于我</h3>
-      <p class="kraft-bio">你好，我是这个小站的作者。平时喜欢折腾一点技术，也在从头补计算机和网络的基础。比起追新，我更在意把一个小东西真正做完、用上、记下来。这里没有什么宏大叙事，只有一些动手记录、学习笔记，和普通日子里的随想。</p>
-      <div class="sheet-slip">
-        <div class="attr-grid">
-          <div class="attr-row"><span class="attr-name">在学</span><span class="attr-val">计算机与网络基础</span></div>
-          <div class="attr-row"><span class="attr-name">在做</span><span class="attr-val">小工具和 DIY 小项目</span></div>
-          <div class="attr-row"><span class="attr-name">在意</span><span class="attr-val">把事情做简单一点</span></div>
+    <!-- 首屏 -->
+    <section class="hero" id="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow rise">面向大陆用户的 AI 会员代充</p>
+          <h1 class="hero-title rise" style="--d:.05s">ChatGPT Plus / Pro</h1>
+          <p class="hero-tagline rise" style="--d:.1s">充到<em>你的账号</em>，不换号。</p>
+          <p class="hero-lead rise" style="--d:.15s">支付宝或 USDT 付款，下单不用注册。付款后按提示操作，最快 1 分钟自动开通，30 天质保。</p>
+          <div class="hero-actions rise" style="--d:.2s">
+            <a class="button" href="#pricing">选择套餐</a>
+            <a class="link" href="#workflow">了解开通流程<span class="chevron" aria-hidden="true">›</span></a>
+          </div>
+          <ul class="hero-checks rise" style="--d:.25s">
+            <li><svg class="icon"><use href="#i-check"/></svg>开在本人账号</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>支付宝或 USDT</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>30 天质保</li>
+          </ul>
         </div>
-        <div class="barcode" id="barcode1" aria-hidden="true"></div>
+
+        <div class="hero-stage rise" style="--d:.15s">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-card-stack" id="heroCardStack" aria-hidden="true">
+            <i class="hero-card-ghost hero-card-ghost-a"></i>
+            <i class="hero-card-ghost hero-card-ghost-b"></i>
+            <div class="hero-card">
+              <div class="hero-card-top">
+                <span class="hero-card-brand"><img src="assets/logo-64.png" width="20" height="20" alt="">Kanso</span>
+                <span class="hero-card-status"><svg class="icon"><use href="#i-check"/></svg>已开通</span>
+              </div>
+              <div class="hero-card-body">
+                <p class="hero-card-name" id="heroCardName">ChatGPT Plus</p>
+                <p class="hero-card-meta" id="heroCardMeta">1 个月 · 本人账号</p>
+                <dl class="hero-card-rows">
+                  <div><dt>订单号</dt><dd>KS2612••••8F</dd></div>
+                  <div><dt>实付</dt><dd id="heroCardPrice">¥159.00</dd></div>
+                  <div><dt>质保</dt><dd>30 天</dd></div>
+                </dl>
+              </div>
+              <div class="hero-card-steps">
+                <span class="is-done">付款</span><span class="is-done">提交信息</span><span class="is-live">已开通</span>
+              </div>
+            </div>
+          </div>
+          <div class="plan-picker">
+            <div class="plan-pills" id="planPicker" role="group" aria-label="预览套餐"></div>
+            <p class="plan-picker-label" id="planLabel" aria-live="polite"></p>
+            <a class="link plan-picker-link" id="planLink" href="#pricing">立即充值<span class="chevron" aria-hidden="true">›</span></a>
+          </div>
+        </div>
       </div>
-      <div class="stats-row">
-        <div class="stat-cell"><span class="price-num">12</span><span class="stat-unit">篇</span><div class="stat-name">文章</div></div>
-        <div class="stat-cell"><span class="price-num">27</span><span class="stat-unit">个</span><div class="stat-name">标签</div></div>
-        <div class="stat-cell"><span class="price-num">3</span><span class="stat-unit">个</span><div class="stat-name">分类</div></div>
+    </section>
+
+    <!-- 核心数据（占位数据：上线前替换为真实数字） -->
+    <section class="stats" aria-label="服务数据">
+      <div class="stats-grid">
+        <div class="stat rise"><strong><span data-count="3">3</span><small>年多</small></strong><span>稳定运营</span></div>
+        <div class="stat rise" style="--d:.08s"><strong><span data-count="50000" data-suffix="+">50,000+</span></strong><span>累计服务用户</span></div>
+        <div class="stat rise" style="--d:.16s"><strong>1<small>分钟</small></strong><span>最快开通时间</span></div>
+        <div class="stat rise" style="--d:.24s"><strong>7×16<small>小时</small></strong><span>人工客服在线</span></div>
       </div>
-      <p class="quote-line">“千里之行，始于足下。” <span class="who">—— 《老子》</span></p>
-    </div>
-  </section>
+    </section>
 
-  <div class="sec-head"><span class="sec-sq"></span><h2 class="sec-title">文章分类</h2></div>
-  <div class="mini-table" id="catTable">
-    <button type="button" class="mini-row" data-cat="build"><span>折腾记录</span><span class="n">4 篇</span></button>
-    <button type="button" class="mini-row" data-cat="learn"><span>学习笔记</span><span class="n">4 篇</span></button>
-    <button type="button" class="mini-row" data-cat="life"><span>日常随想</span><span class="n">4 篇</span></button>
-  </div>
+    <!-- 服务理念 -->
+    <section class="section light benefits" id="benefits">
+      <div class="trust-band rise">
+        <div class="trust-inner">
+          <span class="trust-label">服务保障</span>
+          <div class="marquee" data-marquee>
+            <div class="marquee-track">
+              <div class="marquee-group">
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>支付宝付款</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>USDT 付款</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>下单不用注册</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>开在本人账号</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>最快 1 分钟开通</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>30 天质保</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>失败原路退款</span>
+                <span class="trust-chip"><svg class="icon"><use href="#i-check"/></svg>7×16 小时客服</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  <div class="sec-head"><span class="sec-sq"></span><h2 class="sec-title">标签</h2></div>
-  <div class="tag-cloud" id="tagCloud"></div>
+      <div class="section-head">
+        <span class="eyebrow-chip reveal">Kanso 的理念</span>
+        <h2 class="section-title reveal" style="--d:.05s">去掉多余的，<br>只留下有用的。</h2>
+        <p class="section-sub reveal" style="--d:.1s">Kanso 取自日语「簡素」。我们只做一件事：把你购买的会员，开通到你自己的账号上——简单快捷，朴素，只做单纯的服务。</p>
+      </div>
 
-  <footer class="horizon">
-    <div class="horizon-sky"></div>
-    <div class="horizon-line"></div>
-    <div class="horizon-ground">
-      <p class="copy">© <span id="year"></span> 一个人的小站 — 折腾与日常</p>
-      <p>慢一点，但别停。</p>
+      <div class="feature-grid">
+        <div class="reveal">
+          <article class="feature-card">
+            <span class="feature-icon purple"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <h3>简单快捷</h3>
+            <p>选套餐、付款、开通，三步走完。能自动完成的不让你等人工，进度随时能看。</p>
+            <ul class="check-list">
+              <li><svg class="icon"><use href="#i-check"/></svg><span>下单不用注册，最快 1 分钟开通</span></li>
+              <li><svg class="icon"><use href="#i-check"/></svg><span>订单页实时查看进度</span></li>
+            </ul>
+          </article>
+        </div>
+        <div class="reveal" style="--d:.08s">
+          <article class="feature-card">
+            <span class="feature-icon blue"><svg class="icon"><use href="#i-leaf"/></svg></span>
+            <h3>朴素</h3>
+            <p>不喊口号，不堆噱头。价格、流程、风险都写在明面上，买之前就看得明白。</p>
+            <ul class="check-list">
+              <li><svg class="icon"><use href="#i-check"/></svg><span>价格公开，没有隐藏费用</span></li>
+              <li><svg class="icon"><use href="#i-check"/></svg><span>开通条件，下单前写清楚</span></li>
+            </ul>
+          </article>
+        </div>
+        <div class="reveal" style="--d:.16s">
+          <article class="feature-card">
+            <span class="feature-icon green"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>单纯的服务</h3>
+            <p>服务就是服务本身：不用注册，不要你的密码。会员开在你自己的账号上，失败了原路退回。</p>
+            <ul class="check-list">
+              <li><svg class="icon"><use href="#i-check"/></svg><span>失败原路退款，30 天质保</span></li>
+              <li><svg class="icon"><use href="#i-check"/></svg><span>7×16 小时人工客服</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 开通流程 -->
+    <section class="section dark" id="workflow">
+      <div class="section-head">
+        <span class="eyebrow-chip reveal">开通流程</span>
+        <h2 class="section-title reveal" style="--d:.05s">三步，<br>开通到自己的账号。</h2>
+        <p class="section-sub reveal" style="--d:.1s">选套餐、付款、按提示操作。剩下的交给系统。</p>
+      </div>
+
+      <div class="workflow-layout">
+        <nav class="workflow-nav" id="workflowNav" aria-label="开通步骤">
+          <a href="#step-1"><span class="num">01</span><span>选套餐并付款</span></a>
+          <a href="#step-2"><span class="num">02</span><span>提交开通信息</span></a>
+          <a href="#step-3"><span class="num">03</span><span>回账号核对</span></a>
+        </nav>
+
+        <div class="step-cards">
+          <article class="step-card" id="step-1">
+            <div class="step-copy reveal">
+              <p class="num">01</p>
+              <h3>选套餐，付款</h3>
+              <p>选好套餐，填一个能收信的邮箱，用支付宝或 USDT 付款。</p>
+              <ul class="check-list">
+                <li><svg class="icon"><use href="#i-check"/></svg><span>下单不用注册</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span>收款码 20 分钟内有效</span></li>
+              </ul>
+            </div>
+            <div class="step-visual reveal" style="--d:.1s">
+              <div class="mock" aria-hidden="true">
+                <div class="mock-dots"><i></i><i></i><i></i></div>
+                <p class="mock-title">确认订单</p>
+                <div class="mock-row"><span class="sk" style="width:40%"></span><b class="mock-num">¥139.00</b></div>
+                <div class="mock-field"><span class="sk" style="width:58%"></span></div>
+                <div class="mock-btn">支付宝扫码付款</div>
+                <div class="mock-foot">
+                  <span class="mock-qr"><svg class="icon"><use href="#i-qr"/></svg></span>
+                  <span class="mock-lines"><span class="sk" style="width:86%"></span><span class="sk" style="width:62%"></span><span class="sk" style="width:44%"></span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card" id="step-2">
+            <div class="step-copy reveal">
+              <p class="num">02</p>
+              <h3>按提示提交开通信息</h3>
+              <p>付款后在订单页按提示提交代充所需的信息，系统随即开始开通。</p>
+              <ul class="check-list">
+                <li><svg class="icon"><use href="#i-check"/></svg><span>全程不需要账号密码</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span>信息加密传输，用完即删</span></li>
+              </ul>
+            </div>
+            <div class="step-visual reveal" style="--d:.1s">
+              <div class="mock" aria-hidden="true">
+                <div class="mock-dots"><i></i><i></i><i></i></div>
+                <p class="mock-title">订单 KS2612••••8F</p>
+                <div class="mock-steps"><span class="is-done">已付款</span><i></i><span class="is-live">提交信息</span><i></i><span>开通</span></div>
+                <div class="mock-area"><span class="sk" style="width:72%"></span><span class="sk" style="width:48%"></span><i class="mock-caret"></i></div>
+                <div class="mock-btn">提交并开始开通</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="step-card" id="step-3">
+            <div class="step-copy reveal">
+              <p class="num">03</p>
+              <h3>回账号核对</h3>
+              <p>订单显示已开通后，回到自己的账号刷新，就能看到订阅已经生效。</p>
+              <ul class="check-list">
+                <li><svg class="icon"><use href="#i-check"/></svg><span>状态没更新就重新登录</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span>有异常从订单页联系客服</span></li>
+              </ul>
+            </div>
+            <div class="step-visual reveal" style="--d:.1s">
+              <div class="mock" aria-hidden="true">
+                <div class="mock-dots"><i></i><i></i><i></i></div>
+                <p class="mock-title">账号与订阅</p>
+                <div class="mock-account">
+                  <span class="mock-avatar"></span>
+                  <span class="mock-account-copy"><b>ChatGPT Plus</b><small>有效期至 2027-01-13</small></span>
+                  <span class="mock-pill">已开通</span>
+                </div>
+                <div class="mock-lines" style="margin-top:14px"><span class="sk" style="width:64%"></span><span class="sk" style="width:40%"></span></div>
+                <span class="mock-check"><svg class="icon"><use href="#i-check"/></svg></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 套餐（卡片由接口数据渲染） -->
+    <section class="section light" id="pricing">
+      <div class="section-head">
+        <span class="eyebrow-chip reveal">套餐</span>
+        <h2 class="section-title reveal" style="--d:.05s">选一个套餐，<br>就这么简单。</h2>
+        <p class="section-sub reveal" style="--d:.1s">价格以订单页为准。付款后按订单页提示完成开通。</p>
+      </div>
+
+      <div class="coupon-band reveal">
+        <span class="coupon-label">优惠码</span>
+        <strong class="coupon-code" id="couponCode">KANSO20</strong>
+        <span class="coupon-note" id="couponNote">新客立减 ¥20，下单时填写</span>
+        <button class="button button-outline button-md" type="button" id="copyCoupon">复制优惠码</button>
+        <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="pricing-grid" id="pricingGrid" aria-busy="true">
+        <div class="skeleton-card" aria-hidden="true">
+          <span class="skeleton" style="width:36%"></span><span class="skeleton" style="width:60%;height:28px"></span>
+          <span class="skeleton" style="width:84%"></span><span class="skeleton" style="width:66%"></span>
+          <span class="skeleton" style="width:100%;height:40px;border-radius:980px;margin-top:12px"></span>
+        </div>
+        <div class="skeleton-card" aria-hidden="true">
+          <span class="skeleton" style="width:36%"></span><span class="skeleton" style="width:64%;height:28px"></span>
+          <span class="skeleton" style="width:84%"></span><span class="skeleton" style="width:66%"></span>
+          <span class="skeleton" style="width:100%;height:40px;border-radius:980px;margin-top:12px"></span>
+        </div>
+        <div class="skeleton-card" aria-hidden="true">
+          <span class="skeleton" style="width:36%"></span><span class="skeleton" style="width:64%;height:28px"></span>
+          <span class="skeleton" style="width:84%"></span><span class="skeleton" style="width:66%"></span>
+          <span class="skeleton" style="width:100%;height:40px;border-radius:980px;margin-top:12px"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 怎么选 -->
+    <section class="section dark" id="usage">
+      <div class="section-head">
+        <span class="eyebrow-chip reveal">怎么选</span>
+        <h2 class="section-title reveal" style="--d:.05s">不知道怎么选？<br>看你的用量。</h2>
+        <p class="section-sub reveal" style="--d:.1s">下面的用量只是示意，不是精确配额。拿不准就先买 Plus，不够再升级。</p>
+      </div>
+      <div class="usage-chart" data-grow>
+        <div class="bar-row reveal">
+          <span class="bar-label">Plus<small>日常聊天、写作</small></span>
+          <div class="bar-track"><div class="bar bar-1" style="--c:#8fa282"><span>标准用量</span></div></div>
+        </div>
+        <div class="bar-row reveal" style="--d:.08s">
+          <span class="bar-label">Pro 5x<small>每天高强度写代码、做研究</small></span>
+          <div class="bar-track"><div class="bar bar-2" style="--c:#a6ad68"><span>约 5 倍用量</span></div></div>
+        </div>
+        <div class="bar-row reveal" style="--d:.16s">
+          <span class="bar-label">Pro 20x<small>Agent、Codex 全天在跑</small></span>
+          <div class="bar-track"><div class="bar bar-3 is-full" style="--c:#55836f"><span>约 20 倍用量</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 用户评价（示例内容：上线前替换为真实评价） -->
+    <section class="section light" id="voices">
+      <div class="section-head">
+        <span class="eyebrow-chip reveal">用户评价</span>
+        <h2 class="section-title reveal" style="--d:.05s">用过的人，<br>怎么说。</h2>
+      </div>
+
+      <div class="voices-wall reveal" id="voicesWall">
+        <div class="voices-col">
+          <div class="voices-group">
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">下单到开通不到三分钟，页面也好看。</p><div class="quote-person"><span class="avatar" style="--a:#8fa282;--b:#55836f" aria-hidden="true">木</span><span><b>木木</b><small>Plus 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">不用交密码这一点，很安心。</p><div class="quote-person"><span class="avatar" style="--a:#a6ad68;--b:#6f7a45" aria-hidden="true">泽</span><span><b>阿泽</b><small>Plus 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">第二次来了，到期就来续。</p><div class="quote-person"><span class="avatar" style="--a:#55836f;--b:#2f4a3b" aria-hidden="true">L</span><span><b>Lynn</b><small>Pro 用户</small></span></div></article>
+          </div>
+        </div>
+        <div class="voices-col">
+          <div class="voices-group">
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">邮箱填错了联系客服，很快就改好。</p><div class="quote-person"><span class="avatar" style="--a:#d9c79a;--b:#a6ad68" aria-hidden="true">舟</span><span><b>小舟</b><small>Plus 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">Pro 的额度确实够用，续费不犹豫。</p><div class="quote-person"><span class="avatar" style="--a:#a7c9bd;--b:#55836f" aria-hidden="true">K</span><span><b>Kevin</b><small>Pro 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">支付宝直接付，不用折腾海外卡。</p><div class="quote-person"><span class="avatar" style="--a:#80906f;--b:#b3b876" aria-hidden="true">夏</span><span><b>半夏</b><small>Plus 用户</small></span></div></article>
+          </div>
+        </div>
+        <div class="voices-col">
+          <div class="voices-group">
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">订单页能一直看进度，心里有数。</p><div class="quote-person"><span class="avatar" style="--a:#c9b98a;--b:#8fa282" aria-hidden="true">R</span><span><b>Ryo</b><small>Pro 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">客服回复很快，晚上也有人。</p><div class="quote-person"><span class="avatar" style="--a:#6f9483;--b:#a6ad68" aria-hidden="true">桃</span><span><b>桃子</b><small>Plus 用户</small></span></div></article>
+            <article class="quote"><span class="quote-mark" aria-hidden="true">“</span><p class="quote-text">流程比想象中省事，推荐给同事了。</p><div class="quote-person"><span class="avatar" style="--a:#8fa282;--b:#cdd59a" aria-hidden="true">远</span><span><b>阿远</b><small>Pro 用户</small></span></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="section dark" id="faq">
+      <div class="faq-layout">
+        <div class="section-head">
+          <span class="eyebrow-chip reveal">常见问题</span>
+          <h2 class="section-title reveal" style="--d:.05s">下单之前，<br>先问清楚。</h2>
+          <p class="section-sub reveal" style="--d:.1s">还有别的疑问，可以从订单页联系人工客服。</p>
+          <a class="link reveal" style="--d:.15s" href="order.html">查询订单<span class="chevron" aria-hidden="true">›</span></a>
+        </div>
+
+        <div class="faq-list reveal" style="--d:.1s" id="faqList">
+          <div class="faq-item is-open">
+            <button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a1" id="faq-q1"><span class="faq-num">01</span><span class="faq-text">这是充值到我自己的账号吗？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>是。会员开通在你本人的账号上，不换号、不共享，聊天记录和权益都归你自己。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span class="faq-num">02</span><span class="faq-text">下单需要注册吗？要提供账号密码吗？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-inner"><p>不需要注册，填一个能收信的邮箱就能下单。整个流程不需要你的账号密码，订单链接和售后通知会发到这个邮箱。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span class="faq-num">03</span><span class="faq-text">已经有 Plus 了，可以提前续费或升级吗？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-inner"><p>不能覆盖、叠加或提前续费，要等原订阅到期、账号回到免费版后再下单。能否升级以商品页的「下单前请确认」为准。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span class="faq-num">04</span><span class="faq-text">iOS 订阅刚到期，为什么还不能开通？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>App Store 的订阅到期后可能还有一段宽限期。即使界面已经显示免费版，也要等宽限期真正结束再下单。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span class="faq-num">05</span><span class="faq-text">开通需要多久？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>付款并按订单页提示提交信息后，系统自动开通，最快 1 分钟左右到账。实际进度以订单页显示为准。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span class="faq-num">06</span><span class="faq-text">充值失败怎么办？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div class="faq-a-inner"><p>开通失败会原路全额退款。付款后长时间没有开通，先在订单页确认是不是漏了步骤，再从订单页联系客服，不要重复下单。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7"><span class="faq-num">07</span><span class="faq-text">会有账号风控风险吗？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7"><div class="faq-a-inner"><p>我们通过正规支付渠道开通，但账号安全也和你平时的使用环境有关。请遵守对应平台的使用规则，避免多人共享账号。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8"><span class="faq-num">08</span><span class="faq-text">支持哪些付款方式？可以开发票吗？</span><span class="faq-icon" aria-hidden="true"></span></button>
+            <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8"><div class="faq-a-inner"><p>支持支付宝和 USDT。需要发票的话，开通后从订单页联系客服开具。</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 收尾 -->
+    <section class="section dark cta" id="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="cta-title reveal">选好套餐，<br>充到自己的账号。</h2>
+        <p class="section-sub reveal" style="--d:.08s">简单快捷，朴素，只做单纯的服务。支付宝或 USDT 付款，下单前先看一眼开通条件。</p>
+        <div class="cta-actions reveal" style="--d:.16s">
+          <a class="button" href="#pricing">选择套餐</a>
+          <a class="link" href="order.html">查询订单<span class="chevron" aria-hidden="true">›</span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="breadcrumb"><img class="brand-logo" src="assets/logo-64.png" width="22" height="22" alt="">Kanso</p>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h3>服务</h3>
+          <ul>
+            <li><a href="#pricing">充值套餐</a></li>
+            <li><a href="#workflow">开通流程</a></li>
+            <li><a href="#usage">怎么选套餐</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>支持</h3>
+          <ul>
+            <li><a href="order.html">订单查询</a></li>
+            <li><a href="#faq">退款与售后</a></li>
+            <li><a href="#faq">常见问题</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>关于 Kanso</h3>
+          <ul>
+            <li><a href="#benefits">服务理念</a></li>
+            <li><a href="#faq">联系我们</a></li>
+            <li><a href="#faq">隐私与使用说明</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Kanso 是独立的第三方代充服务平台，与 OpenAI 等服务提供方没有隶属或合作关系。</p>
+        <p>Copyright © 2026 Kanso. 保留所有权利。</p>
+      </div>
+      <div class="footer-bottom">
+        <ul class="footer-links">
+          <li><a href="#faq">隐私政策</a></li>
+          <li><a href="#faq">服务条款</a></li>
+          <li><a href="#faq">购买须知</a></li>
+        </ul>
+      </div>
     </div>
   </footer>
-</div>
 
-<!-- ================= article view ================= -->
-<div class="article-view" id="articleView" role="dialog" aria-modal="true">
-  <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
-  <div class="article-inner">
-    <button type="button" class="back-btn" id="backBtn">返回文章列表</button>
-    <article>
-      <div class="article-tag">
-        <h1 class="article-title" id="artTitle"></h1>
-        <div class="attr-grid">
-          <div class="attr-row"><span class="attr-name">分类</span><span class="attr-val" id="artCat"></span></div>
-          <div class="attr-row"><span class="attr-name">日期</span><span class="attr-val" id="artDate"></span></div>
-          <div class="attr-row"><span class="attr-name">标签</span><span class="attr-val" id="artTags"></span></div>
-        </div>
-        <div class="tear"></div>
-        <div class="article-body" id="artBody"></div>
-        <div class="tear"></div>
-        <div class="article-stub">
-          <div class="barcode" id="barcode2" style="width:150px;margin-top:0" aria-hidden="true"></div>
-          <div><div class="stub-label">阅读约</div><span class="price-num" id="artMinutes"></span><span class="price-unit">分钟</span></div>
-        </div>
-      </div>
-      <nav class="prevnext">
-        <button type="button" id="prevBtn"><span class="dir">上一篇</span><span class="t" id="prevTitle"></span></button>
-        <button type="button" id="nextBtn"><span class="t" id="nextTitle"></span><span class="dir">下一篇</span></button>
-      </nav>
-    </article>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
